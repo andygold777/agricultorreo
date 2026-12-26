@@ -1,19 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AddFarmModal } from './components/AddFarmModal'
-import { DayPlannerModal } from './components/DayPlannerModal'
+import { CommunityHub } from './components/CommunityHub'
 import { ExperienceBar } from './components/ExperienceBar'
 import { FarmCard } from './components/FarmCard'
 import { FarmDetail } from './components/FarmDetail'
 import { FarmMap } from './components/FarmMap'
 import { FarmerPortal } from './components/FarmerPortal'
 import { FiltersPanel } from './components/FiltersPanel'
-import { LiveHarvestModal } from './components/LiveHarvestModal'
 import { LocationModal } from './components/LocationModal'
-import { PueblosView } from './components/PueblosView'
+import { PlanHub } from './components/PlanHub'
 import { ReportModal } from './components/ReportModal'
-import { RoutePanel } from './components/RoutePanel'
-import { SuggestedRoutes } from './components/SuggestedRoutes'
-import { WeekendView } from './components/WeekendView'
 import {
   BASE_FARMS,
   createCustomFarm,
@@ -31,7 +27,6 @@ import {
 import { routeSummary } from './lib/smartRoutes'
 import { assignFarmPhotos } from './lib/farmPhotos'
 import { farmMatchesSeason, type SeasonItemId } from './lib/season'
-import { SeasonBanner } from './components/SeasonBanner'
 import { useI18n } from './lib/i18n'
 import { useTheme } from './lib/theme'
 import { parseRouteParam, shareRouteUrl } from './lib/maps'
@@ -56,7 +51,6 @@ import {
 } from './lib/farmerUpdates'
 import { farmWeatherScore, fetchZoneWeather, type ZoneWeather } from './lib/microclimate'
 import { farmOpenStatus } from './utils/openStatus'
-import { SEED_CHECKINS } from './lib/communityCheckins'
 import { loadLocalEvents, saveLocalEvents } from './lib/events'
 import {
   loadLocalHarvestUpdates,
@@ -73,7 +67,7 @@ import {
 } from './lib/passport'
 import { suggestedShoppingItems } from './lib/products'
 import { fold } from './lib/text'
-import { Icon, MODE_ICONS, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Route, Sun } from './components/icons'
+import { Icon, MODE_ICONS, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Sun } from './components/icons'
 import { Search } from 'lucide-react'
 import { createCustomShoppingItem } from './lib/shopping'
 import {
@@ -86,9 +80,12 @@ import {
   saveShoppingList,
 } from './lib/storage'
 import type { CheckInDraft } from './components/CheckInComposer'
-import { saveLocalCheckIn } from './lib/communityCheckins'
+import { loadLocalCheckIns, saveLocalCheckIn, SEED_CHECKINS } from './lib/communityCheckins'
 import type {
   AppMode,
+  CommunityCheckIn,
+  CommunityTab,
+  PlanTab,
   CategoryFilter,
   CommunityEvent,
   ConsumerChip,
@@ -121,12 +118,17 @@ function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
   return copy
 }
 
-const MODES: AppMode[] = ['explorar', 'finde', 'planner', 'pueblos', 'vivo']
+const MODES: AppMode[] = ['explorar', 'planear', 'comunidad']
 
 export default function App() {
   const { lang, setLang, t } = useI18n()
   const { theme, toggleTheme } = useTheme()
-  const [mode, setMode] = useState<AppMode>('explorar')
+  const [mode, setMode] = useState<AppMode>(() =>
+    parseRouteParam(window.location.search).length > 0 ? 'planear' : 'explorar',
+  )
+  const [planTab, setPlanTab] = useState<PlanTab>('chinchorreo')
+  const [communityTab, setCommunityTab] = useState<CommunityTab>('pueblos')
+  const [openNowOnly, setOpenNowOnly] = useState(false)
   const [customFarms, setCustomFarms] = useState<Farm[]>(() => loadCustomFarms())
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites())
   const [checkIns, setCheckIns] = useState<PassportCheckIn[]>(() => loadPassport())
@@ -169,9 +171,6 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [routeIds, setRouteIds] = useState<string[]>(() =>
     parseRouteParam(window.location.search),
-  )
-  const [routeOpen, setRouteOpen] = useState(
-    () => parseRouteParam(window.location.search).length > 0 && window.innerWidth >= 921,
   )
   const [startFromCurrentLocation, setStartFromCurrentLocation] = useState(true)
   const [mobileView, setMobileView] = useState<MobileView>('mapa')
@@ -217,11 +216,14 @@ export default function App() {
       ? matched.filter((farm) => fold(farm.municipality) === fold(townFilter))
       : matched
     const bySeason = !seasonFilter ? byTown : byTown.filter((farm) => farmMatchesSeason(farm, seasonFilter))
-    if (!bestWeatherOnly) return bySeason
-    const visitable = bySeason.filter((farm) => {
-      const update = latestFarmerUpdate(farmerUpdates, farm.id)
-      return farmOpenStatus(farm, new Date(), update?.liveStatus).kind !== 'closed'
-    })
+    const openFiltered = openNowOnly || bestWeatherOnly
+      ? bySeason.filter((farm) => {
+          const update = latestFarmerUpdate(farmerUpdates, farm.id)
+          return farmOpenStatus(farm, new Date(), update?.liveStatus).kind !== 'closed'
+        })
+      : bySeason
+    if (!bestWeatherOnly) return openFiltered
+    const visitable = openFiltered
     if (zoneWeather.length === 0) return visitable
     const scored = visitable
       .map((farm) => ({ farm, score: farmWeatherScore(farm, zoneWeather) }))
@@ -246,6 +248,7 @@ export default function App() {
     townFilter,
     seasonFilter,
     bestWeatherOnly,
+    openNowOnly,
     farmerUpdates,
     zoneWeather,
   ])
@@ -284,14 +287,24 @@ export default function App() {
     favoritesOnly,
     Boolean(origin && radius !== 'toda'),
     Boolean(seasonFilter),
+    bestWeatherOnly,
+    openNowOnly,
+    consumer !== 'todo',
+    Boolean(query.trim()),
   ].filter(Boolean).length
+
+  const filtersActive = activeFilterCount > 0
+  const checkInStamp = `${checkIns.length}:${pulseFarmIds.length}`
+  const recentCheckIns = useMemo(() => {
+    const byId = new Map<string, CommunityCheckIn>()
+    for (const item of [...loadLocalCheckIns(), ...SEED_CHECKINS]) byId.set(item.id, item)
+    return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  }, [checkInStamp])
 
   const modeLabel = {
     explorar: t.modeExplore,
-    finde: t.modeWeekend,
-    planner: t.modePlanner,
-    pueblos: t.modePueblos,
-    vivo: t.modeLive,
+    planear: t.modePlanCount(routeIds.length),
+    comunidad: t.modeCommunity,
   }
 
   useEffect(() => {
@@ -403,7 +416,6 @@ export default function App() {
   function openFarm(id: string) {
     setDetailReturnView(mobileView)
     setSelectedId(id)
-    setRouteOpen(false)
     setMode('explorar')
     setMobileView('mapa')
   }
@@ -415,10 +427,10 @@ export default function App() {
 
   function applySuggested(ids: string[]) {
     setRouteIds(ids)
-    setRouteOpen(true)
     setSelectedId(null)
     setShareMessage('')
     setOptimizeNotice(null)
+    setPlanTab('chinchorreo')
     setMode('explorar')
     setMobileView('mapa')
   }
@@ -493,6 +505,7 @@ export default function App() {
   }
 
   function clearFilters() {
+    setQuery('')
     setConsumer('todo')
     setHarvest(null)
     setTag(null)
@@ -504,14 +517,15 @@ export default function App() {
     setRadius('toda')
     setTownFilter(null)
     setSeasonFilter(null)
+    setBestWeatherOnly(false)
+    setOpenNowOnly(false)
   }
 
   function pickSeason(item: SeasonItemId | 'all' | null) {
     setSeasonFilter(item)
     setSelectedId(null)
-    if (mode === 'finde') return
+    if (mode === 'planear') return
     setMode('explorar')
-    setRouteOpen(false)
     setMobileView(window.innerWidth < 921 ? 'lista' : 'mapa')
   }
 
@@ -669,16 +683,9 @@ export default function App() {
     setEvents((current) => [localEvent, ...current])
   }
 
-  function openRoute() {
-    setRouteOpen(true)
-    setSelectedId(null)
-    setMode('explorar')
-  }
-
   function switchMode(next: AppMode) {
     setMode(next)
     setSelectedId(null)
-    setRouteOpen(false)
     setFiltersOpen(false)
   }
 
@@ -725,15 +732,19 @@ export default function App() {
       <>
         <ExperienceBar
           consumer={consumer}
-          resultCount={filteredFarms.length}
           filtersOpen={filtersOpen}
           activeFilterCount={activeFilterCount}
           onConsumer={setConsumer}
           onToggleFilters={() => setFiltersOpen((value) => !value)}
-          onClear={clearFilters}
-          bestWeatherOnly={bestWeatherOnly}
-          onBestWeather={() => setBestWeatherOnly((value) => !value)}
         />
+        {filtersActive && (
+          <div className="active-filter-bar">
+            <span>{t.showingFarms(filteredFarms.length, allFarms.length)}</span>
+            <button type="button" className="text-link" onClick={clearFilters}>
+              {t.clearNow}
+            </button>
+          </div>
+        )}
         {filtersOpen && (
           <FiltersPanel
             category={category}
@@ -747,6 +758,9 @@ export default function App() {
             sort={sort}
             favoritesOnly={favoritesOnly}
             favoriteCount={favoriteIds.length}
+            seasonFilter={seasonFilter}
+            bestWeatherOnly={bestWeatherOnly}
+            openNowOnly={openNowOnly}
             onCategory={setCategory}
             onRegion={setRegion}
             onSize={setSize}
@@ -756,6 +770,9 @@ export default function App() {
             onRadius={setRadius}
             onSort={setSort}
             onFavoritesOnly={setFavoritesOnly}
+            onSeason={setSeasonFilter}
+            onBestWeather={setBestWeatherOnly}
+            onOpenNow={setOpenNowOnly}
             onBuildFavoritesRoute={() => applySuggested(favoriteIds)}
             onClose={() => setFiltersOpen(false)}
           />
@@ -779,7 +796,7 @@ export default function App() {
                 onClick={() => switchMode(item)}
               >
                 <Icon icon={MODE_ICONS[item]} size={15} />
-                {modeLabel[item]}
+                {item === 'comunidad' ? t.modeCommunity : modeLabel[item]}
               </button>
             ))}
           </nav>
@@ -834,14 +851,11 @@ export default function App() {
             >
               <Icon icon={theme === 'dark' ? Sun : Moon} size={16} />
             </button>
-            <button type="button" className="btn btn-route" onClick={openRoute}>
-              <Icon icon={Route} size={15} /> {t.chinchorreo} ({routeIds.length})
-            </button>
           </div>
         </header>
       </div>
 
-      {mode === 'explorar' && !routeOpen && !selectedFarm && (
+      {mode === 'explorar' && !selectedFarm && (
         <div className="mobile-switch" role="tablist" aria-label={t.map}>
           <button
             type="button"
@@ -877,7 +891,6 @@ export default function App() {
                 <Icon icon={PanelLeftClose} size={16} />
               </button>
             </div>
-            <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />
             {townFilter && (
               <button type="button" className="town-filter-chip" onClick={() => setTownFilter(null)}>
                 {townFilter} · {t.townFilterClear}
@@ -887,7 +900,6 @@ export default function App() {
               {renderSearch()}
               {renderExploreFilters()}
             </div>
-            <p className="result-count">{t.farmsReady(filteredFarms.length)}</p>
             <div className="farm-list">
               {filteredFarms.length === 0 ? (
                 <p className="empty-list">{favoritesOnly ? t.emptyFavorites : t.emptyFilters}</p>
@@ -910,14 +922,6 @@ export default function App() {
                 ))
               )}
             </div>
-            <SuggestedRoutes
-              compact
-              farms={allFarms}
-              origin={origin}
-              activeIds={routeIds}
-              onPick={applySuggested}
-              onPlanDay={() => switchMode('planner')}
-            />
           </section>
 
           <section className={`map-pane${theme === 'dark' ? ' is-dark' : ''}`}>
@@ -935,7 +939,6 @@ export default function App() {
             <div className="floating-map-controls">
               {renderSearch()}
               {renderExploreFilters()}
-              <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />
             </div>
             <FarmMap
               farms={mapFarms}
@@ -945,7 +948,7 @@ export default function App() {
               pendingPin={pendingPin}
               origin={origin}
               layoutKey={`${mobileView}-${filtersOpen ? 'filters' : 'map'}-${theme}-${mode}`}
-              panelOpen={routeOpen || Boolean(selectedId)}
+              panelOpen={Boolean(selectedId)}
               theme={theme}
               photos={catalogPhotos}
               pulseFarmIds={pulseFarmIds}
@@ -958,25 +961,6 @@ export default function App() {
                 setAddOpen(true)
               }}
             />
-            {routeIds.length === 0 && (
-              <div className="map-legend" aria-hidden="true">
-                <span>
-                  <i className="pin-dot pin-cafe" /> {t.pinCafe}
-                </span>
-                <span>
-                  <i className="pin-dot pin-animals" /> {t.pinAnimals}
-                </span>
-                <span>
-                  <i className="pin-dot pin-harvest" /> {t.pinHarvest}
-                </span>
-                <span>
-                  <i className="pin-dot pin-flowers" /> {t.pinFlowers}
-                </span>
-                <span>
-                  <i className="pin-dot pin-table" /> {t.pinTable}
-                </span>
-              </div>
-            )}
             {routeIds.length > 0 && (
               <div className="route-hud">
                 <div>
@@ -1009,33 +993,83 @@ export default function App() {
         </main>
       ) : (
         <main className="mode-stage">
-          {mode === 'finde' && (
-            <WeekendView
+          {mode === 'planear' && (
+            <PlanHub
+              tab={planTab}
+              onTab={setPlanTab}
               farms={allFarms}
+              routeFarms={routeFarms}
+              origin={origin}
               events={events}
               apiOnline={apiOnline}
               routeIds={routeIds}
-              onOpenFarm={openFarm}
-              onToggleRoute={toggleRoute}
+              shoppingItems={shoppingItems}
+              startFromCurrentLocation={startFromCurrentLocation}
+              shareMessage={shareMessage}
+              storyPreviewUrl={storyPreviewUrl}
+              optimizeMessage={
+                optimizeNotice?.kind === 'saved'
+                  ? t.optimizedSaved(formatMiles(optimizeNotice.miles), optimizeNotice.minutes)
+                  : optimizeNotice?.kind === 'already'
+                    ? t.optimizedAlready
+                    : ''
+              }
               seasonFilter={seasonFilter}
               onSeasonPick={pickSeason}
-              onPublish={handlePublishEvent}
-            />
-          )}
-          {mode === 'planner' && (
-            <DayPlannerModal
-              embedded
-              farms={allFarms}
-              origin={origin}
-              onClose={() => switchMode('explorar')}
+              onOpenFarm={openFarm}
+              onToggleRoute={toggleRoute}
               onNeedGps={requestNearMe}
-              onLoadRoute={(ids) => applySuggested(ids)}
+              onLoadRoute={applySuggested}
+              onMove={(index, direction) => setRouteIds((current) => moveItem(current, index, direction))}
+              onRemove={(id) => setRouteIds((current) => current.filter((item) => item !== id))}
+              onOptimize={optimizeCurrentRoute}
+              onClear={() => {
+                setRouteIds([])
+                setShareMessage('')
+                setOptimizeNotice(null)
+                if (storyPreviewUrl) URL.revokeObjectURL(storyPreviewUrl)
+                setStoryPreviewUrl('')
+              }}
+              onToggleStart={setStartFromCurrentLocation}
+              onShare={() => {
+                void shareRoute()
+              }}
+              onShareStory={() => {
+                void shareRouteStory()
+              }}
+              onAddStop={addRouteStop}
+              onToggleShoppingItem={(id) => {
+                const custom = customShoppingItems.find((item) => item.id === id)
+                if (custom) {
+                  setCustomShoppingItems((current) =>
+                    current.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)),
+                  )
+                  return
+                }
+                setCheckedShoppingIds((current) =>
+                  current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+                )
+              }}
+              onAddShoppingItem={(label) =>
+                setCustomShoppingItems((current) => [...current, createCustomShoppingItem(label)])
+              }
+              onRemoveShoppingItem={(id) =>
+                setCustomShoppingItems((current) => current.filter((item) => item.id !== id))
+              }
+              onPublishEvent={handlePublishEvent}
+              onSeeMap={() => switchMode('explorar')}
             />
           )}
-          {mode === 'pueblos' && (
-            <PueblosView
+          {mode === 'comunidad' && (
+            <CommunityHub
+              tab={communityTab}
+              onTab={setCommunityTab}
               farms={allFarms}
               checkIns={checkIns}
+              harvestUpdates={harvestUpdates}
+              farmerUpdates={farmerUpdates}
+              recentCheckIns={recentCheckIns}
+              apiOnline={apiOnline}
               onOpenFarm={openFarm}
               onSelectTown={(name) => {
                 setTownFilter(name)
@@ -1044,18 +1078,7 @@ export default function App() {
                 setMobileView('lista')
               }}
               onAddFarmTown={(name) => openAddFarm(name)}
-            />
-          )}
-          {mode === 'vivo' && (
-            <LiveHarvestModal
-              embedded
-              updates={harvestUpdates}
-              farms={allFarms}
-              apiOnline={apiOnline}
-              onClose={() => switchMode('explorar')}
-              onOpenFarm={openFarm}
-              onPublish={handlePublishHarvest}
-              farmerUpdates={farmerUpdates}
+              onPublishHarvest={handlePublishHarvest}
               onOpenFarmerPortal={() => setFarmerPortalId(allFarms[0]?.id ?? null)}
             />
           )}
@@ -1066,19 +1089,26 @@ export default function App() {
         <FarmDetail
           key={selectedFarm.id}
           farm={selectedFarm}
+          allFarms={allFarms}
           inRoute={routeIds.includes(selectedFarm.id)}
           favorite={favoriteIds.includes(selectedFarm.id)}
           origin={origin}
           checkIn={checkIns.find((item) => item.farmId === selectedFarm.id) ?? null}
           visitCount={visitCounts[selectedFarm.id] ?? 0}
           photo={catalogPhotos.get(selectedFarm.id)}
+          photos={catalogPhotos}
           farmerUpdate={latestFarmerUpdate(farmerUpdates, selectedFarm.id)}
+          routeIds={routeIds}
           onClose={closeFarm}
           onToggleRoute={() => toggleRoute(selectedFarm.id)}
           onToggleFavorite={() => toggleFavorite(selectedFarm.id)}
           onReport={() => setReportFarm(selectedFarm)}
           onCheckIn={(draft) => handleCheckIn(selectedFarm, draft)}
           onOpenFarmerPortal={() => setFarmerPortalId(selectedFarm.id)}
+          onOpenFarm={openFarm}
+          onAddNearby={(id) => {
+            if (!routeIds.includes(id)) toggleRoute(id)
+          }}
         />
       )}
 
@@ -1091,74 +1121,6 @@ export default function App() {
           onClose={() => setFarmerPortalId(null)}
           onFarmChange={setFarmerPortalId}
           onSubmit={handleFarmerUpdate}
-        />
-      )}
-
-      {routeOpen && (
-        <RoutePanel
-          farms={routeFarms}
-          allFarms={allFarms}
-          origin={origin}
-          shoppingItems={shoppingItems}
-          startFromCurrentLocation={startFromCurrentLocation}
-          shareMessage={shareMessage}
-          storyPreviewUrl={storyPreviewUrl}
-          optimizeMessage={
-            optimizeNotice?.kind === 'saved'
-              ? t.optimizedSaved(formatMiles(optimizeNotice.miles), optimizeNotice.minutes)
-              : optimizeNotice?.kind === 'already'
-                ? t.optimizedAlready
-                : ''
-          }
-          onClose={() => setRouteOpen(false)}
-          onMove={(index, direction) =>
-            setRouteIds((current) => moveItem(current, index, direction))
-          }
-          onRemove={(id) =>
-            setRouteIds((current) => current.filter((item) => item !== id))
-          }
-          onOptimize={optimizeCurrentRoute}
-          onClear={() => {
-            setRouteIds([])
-            setShareMessage('')
-            setOptimizeNotice(null)
-            if (storyPreviewUrl) URL.revokeObjectURL(storyPreviewUrl)
-            setStoryPreviewUrl('')
-          }}
-          onAddStop={addRouteStop}
-          onGenerate={applySuggested}
-          onPlanDay={() => {
-            setRouteOpen(false)
-            switchMode('planner')
-          }}
-          onToggleStart={setStartFromCurrentLocation}
-          onShare={() => {
-            void shareRoute()
-          }}
-          onShareStory={() => {
-            void shareRouteStory()
-          }}
-          onOpenFarm={openFarm}
-          onToggleShoppingItem={(id) => {
-            const custom = customShoppingItems.find((item) => item.id === id)
-            if (custom) {
-              setCustomShoppingItems((current) =>
-                current.map((item) =>
-                  item.id === id ? { ...item, checked: !item.checked } : item,
-                ),
-              )
-              return
-            }
-            setCheckedShoppingIds((current) =>
-              current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-            )
-          }}
-          onAddShoppingItem={(label) =>
-            setCustomShoppingItems((current) => [...current, createCustomShoppingItem(label)])
-          }
-          onRemoveShoppingItem={(id) =>
-            setCustomShoppingItems((current) => current.filter((item) => item.id !== id))
-          }
         />
       )}
 
@@ -1216,24 +1178,10 @@ export default function App() {
             onClick={() => switchMode(item)}
           >
             <Icon icon={MODE_ICONS[item]} size={18} />
-            {modeLabel[item]}
+            {item === 'comunidad' ? t.modeCommunityShort : modeLabel[item]}
           </button>
         ))}
       </nav>
-
-      <div className="chinchorreo-bar">
-        <button type="button" className="chinchorreo-bar-main" onClick={openRoute}>
-          <Icon icon={Route} size={16} /> {t.chinchorreo} ({routeIds.length})
-          {routeIds.length > 0
-            ? ` · ${formatMiles(routeSummary(routeFarms).miles)} · ~${routeSummary(routeFarms).minutes} min`
-            : ''}
-        </button>
-        {routeIds.length > 0 && (
-          <button type="button" className="chinchorreo-bar-share" onClick={() => void shareRouteStory()}>
-            {t.shareRouteStory}
-          </button>
-        )}
-      </div>
     </div>
   )
 }

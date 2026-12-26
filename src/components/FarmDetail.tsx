@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CommunityCheckIn, Farm, FarmerUpdate, PassportCheckIn, UserOrigin } from '../types'
 import { fetchFarmCheckins } from '../lib/api'
 import { aggregateTags, mergeFarmCheckIns } from '../lib/communityCheckins'
 import { telHref, whatsappHref } from '../lib/contact'
-import { driveMinutesFromSanJuan, formatMiles, haversineMiles } from '../lib/geo'
+import { driveMinutesBetween, driveMinutesFromSanJuan, haversineKm } from '../lib/geo'
 import { useI18n } from '../lib/i18n'
-import { singleFarmDirectionsUrl } from '../lib/maps'
+import { singleFarmDirectionsUrl, wazeDirectionsUrl } from '../lib/maps'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { formatVisitDate } from '../lib/passport'
 import { FarmPhoto } from './FarmPhoto'
@@ -14,54 +14,73 @@ import { X } from 'lucide-react'
 import { type CheckInDraft } from './CheckInComposer'
 import { CheckInSheet } from './CheckInSheet'
 import { FarmerUpdateCard } from './FarmerUpdateCard'
-import { HourlyForecast } from './HourlyForecast'
-import { OpenStatusPill } from './OpenStatusPill'
+import { FarmTodayCard } from './FarmTodayCard'
 import { PracticalBadges } from './PracticalBadges'
 import { RecentCheckins } from './RecentCheckins'
-import { WeatherPill } from './WeatherPill'
 
 interface FarmDetailProps {
   farm: Farm
+  allFarms: Farm[]
   inRoute: boolean
   favorite: boolean
   origin: UserOrigin | null
   checkIn: PassportCheckIn | null
   visitCount: number
   photo?: FarmPhotoInfo
+  photos: Map<string, FarmPhotoInfo>
   farmerUpdate?: FarmerUpdate | null
+  routeIds: string[]
   onClose: () => void
   onToggleRoute: () => void
   onToggleFavorite: () => void
   onReport: () => void
   onCheckIn: (draft: CheckInDraft) => Promise<void> | void
   onOpenFarmerPortal: () => void
+  onOpenFarm: (id: string) => void
+  onAddNearby: (id: string) => void
 }
 
 export function FarmDetail({
   farm,
+  allFarms,
   inRoute,
   favorite,
   origin,
   checkIn,
   visitCount,
   photo,
+  photos,
   farmerUpdate,
+  routeIds,
   onClose,
   onToggleRoute,
   onToggleFavorite,
   onReport,
   onCheckIn,
   onOpenFarmerPortal,
+  onOpenFarm,
+  onAddNearby,
 }: FarmDetailProps) {
-  const { t, lang, activityLabel, categoryLabel, sizeLabel } = useI18n()
+  const { t, lang, activityLabel } = useI18n()
   const callHref = telHref(farm.phone)
   const waHref = whatsappHref(farm.phone)
   const webHref = farm.website || farm.social
-  const distance = origin ? formatMiles(haversineMiles(origin, farm)) : null
-  const drive = driveMinutesFromSanJuan(farm)
+  const drive = origin ? driveMinutesBetween(origin, farm) : driveMinutesFromSanJuan(farm)
+  const driveLabel = origin ? t.fromYou(drive) : t.fromSanJuan(drive)
   const [community, setCommunity] = useState<CommunityCheckIn[]>(() => mergeFarmCheckIns(farm.id, null))
   const [checkInOpen, setCheckInOpen] = useState(false)
   const tagCounts = aggregateTags(community)
+  const nearby = useMemo(() => {
+    return allFarms
+      .filter((item) => item.id !== farm.id)
+      .map((item) => ({
+        farm: item,
+        km: haversineKm(farm, item),
+        minutes: driveMinutesBetween(farm, item),
+      }))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 3)
+  }, [allFarms, farm])
 
   useEffect(() => {
     let cancelled = false
@@ -103,56 +122,47 @@ export function FarmDetail({
 
       <div className="detail-head">
         <div>
-          <p className="eyebrow">
-            {categoryLabel(farm.category)}
-            {distance ? ` · ${distance}` : ''}
-          </p>
           <h2 id="farm-detail-title">{farm.name}</h2>
           {farm.farmerName && <p className="farmer-name">{farm.farmerName}</p>}
           <p className="farm-place">
-            {farm.municipality} · {farm.region} · {t.fromSanJuan(drive)}
+            {farm.municipality} · {driveLabel}
           </p>
         </div>
       </div>
 
-      <button type="button" className="btn btn-maps btn-block checkin-launch" onClick={() => setCheckInOpen(true)}>
-        {checkIn ? t.checkInAgain : t.checkInOpen}
-      </button>
-
-      <div className="detail-live-strip">
-        <OpenStatusPill farm={farm} liveStatus={farmerUpdate?.liveStatus} />
-        <WeatherPill farm={farm} />
+      <div className="detail-action-bar">
+        <a className="btn btn-maps" href={singleFarmDirectionsUrl(farm)} target="_blank" rel="noreferrer">
+          {t.directionsShort}
+        </a>
+        <a className="btn btn-soft" href={wazeDirectionsUrl(farm)} target="_blank" rel="noreferrer">
+          {t.waze}
+        </a>
+        <button type="button" className={`btn ${inRoute ? 'btn-onroute' : 'btn-route'}`} onClick={onToggleRoute}>
+          {inRoute ? t.inMyRoute : t.addToMyRoute}
+        </button>
+        <button type="button" className="btn btn-maps checkin-launch" onClick={() => setCheckInOpen(true)}>
+          {checkIn ? t.checkInAgain : t.checkInOpen}
+        </button>
       </div>
 
-      <HourlyForecast farm={farm} />
+      <FarmTodayCard farm={farm} liveStatus={farmerUpdate?.liveStatus} />
 
       {farmerUpdate && <FarmerUpdateCard update={farmerUpdate} />}
 
-      <PracticalBadges counts={tagCounts} />
-
-      <div className="detail-badges">
-        <span className="size-chip">{sizeLabel(farm.farmSize)}</span>
-        {farm.source && <span className="size-chip">{farm.source}</span>}
-        {farm.custom && <span className="size-chip">{t.community}</span>}
-        {checkIn && <span className="stamp-chip stamp-chip-inline">{t.visitedStamp}</span>}
-      </div>
-
-      <RecentCheckins checkIns={community} />
-
-      <button type="button" className="text-link farmer-ask" onClick={onOpenFarmerPortal}>
-        {t.farmerAsk}
-      </button>
-
       <section className="detail-block do">
-        <h3>{t.whatToDoTitle}</h3>
-        <div className="tag-row">
-          {farm.activities.map((activity) => (
-            <span key={activity} className="experience-pill">
-              {activityLabel(activity)}
-            </span>
-          ))}
-        </div>
+        <h3>{t.whatYouCanDoBuy}</h3>
+        {farm.activities.length > 0 && (
+          <div className="tag-row">
+            {farm.activities.map((activity) => (
+              <span key={activity} className="experience-pill">
+                {activityLabel(activity)}
+              </span>
+            ))}
+          </div>
+        )}
         <p>{farm.whatToDo}</p>
+        <p>{farm.whatToBuy}</p>
+        {farm.specialties.length > 0 && <p className="note">{farm.specialties.join(' · ')}</p>}
       </section>
 
       <div className="contact-actions">
@@ -166,50 +176,51 @@ export function FarmDetail({
             {t.whatsapp}
           </a>
         )}
-        {farm.email && (
-          <a className="btn btn-soft" href={`mailto:${farm.email}`}>
-            {t.email}
-          </a>
-        )}
         {webHref && (
           <a className="btn btn-soft" href={webHref} target="_blank" rel="noreferrer">
             {t.web}
           </a>
         )}
-        <a
-          className="btn btn-maps"
-          href={singleFarmDirectionsUrl(farm)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t.directions}
-        </a>
-        <button
-          type="button"
-          className={`btn ${inRoute ? 'btn-onroute' : 'btn-route'}`}
-          onClick={onToggleRoute}
-        >
-          {inRoute ? t.inRoute : t.addToRoute}
-        </button>
       </div>
 
-      {lang === 'en' && t.farmNotesEs && <p className="note">{t.farmNotesEs}</p>}
-      <p className="detail-copy">{farm.description}</p>
-
-      <section className="detail-block buy">
-        <h3>{t.whatToBuyTitle}</h3>
-        <p>{farm.whatToBuy}</p>
+      <section className="detail-community">
+        <PracticalBadges counts={tagCounts} />
+        <RecentCheckins checkIns={community} />
       </section>
 
-      {farm.reservationNote && <p className="note">{farm.reservationNote}</p>}
-      <p className="note">{t.confirmHours}</p>
-      <p className="note">{t.driveEstimate}</p>
+      <section className="nearby-farms" aria-labelledby="nearby-farms-title">
+        <h3 id="nearby-farms-title">{t.nearbyFarms}</h3>
+        <div className="nearby-farm-list">
+          {nearby.map((item) => (
+            <article key={item.farm.id} className="nearby-farm-card">
+              <button type="button" className="nearby-farm-main" onClick={() => onOpenFarm(item.farm.id)}>
+                {photos.get(item.farm.id) && <img src={photos.get(item.farm.id)?.src} alt="" />}
+                <span>
+                  <strong>{t.nearbyDrive(item.minutes, item.farm.name)}</strong>
+                  <small>{item.farm.municipality}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-soft${routeIds.includes(item.farm.id) ? ' is-on' : ''}`}
+                onClick={() => onAddNearby(item.farm.id)}
+              >
+                {routeIds.includes(item.farm.id) ? t.inMyRoute : t.addToRouteShort}
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <div className="detail-actions">
-        <button type="button" className="text-link" onClick={onReport}>
-          {t.report}
-        </button>
-      </div>
+      {lang === 'en' && t.farmNotesEs && <p className="note">{t.farmNotesEs}</p>}
+      {farm.reservationNote && <p className="note">{farm.reservationNote}</p>}
+
+      <button type="button" className="text-link farmer-ask" onClick={onOpenFarmerPortal}>
+        {t.farmerFooter}
+      </button>
+      <button type="button" className="text-link" onClick={onReport}>
+        {t.report}
+      </button>
 
       {checkInOpen && (
         <CheckInSheet

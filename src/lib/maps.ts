@@ -11,6 +11,10 @@ export function singleFarmDirectionsUrl(farm: Farm): string {
   return mapsUrl({ destination: farm.googleMapsQuery })
 }
 
+export function wazeDirectionsUrl(farm: { lat: number; lng: number }): string {
+  return `https://waze.com/ul?ll=${farm.lat},${farm.lng}&navigate=yes`
+}
+
 export function multiStopDirectionsUrl(
   farms: Farm[],
   startFromCurrentLocation: boolean,

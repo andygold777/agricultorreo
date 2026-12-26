@@ -2,18 +2,15 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Award,
   Beef,
-  Calendar,
   Coffee,
   Compass,
   Flower2,
   Footprints,
   Heart,
   Leaf,
-  MapPin,
   Navigation,
   PanelLeftClose,
   PanelLeftOpen,
-  Radio,
   Route,
   ShoppingBag,
   SlidersHorizontal,
@@ -31,10 +28,8 @@ import type { AppMode } from '../types'
 
 export const MODE_ICONS: Record<AppMode, LucideIcon> = {
   explorar: Compass,
-  finde: Sun,
-  planner: Calendar,
-  pueblos: MapPin,
-  vivo: Radio,
+  planear: Route,
+  comunidad: Award,
 }
 
 export const CONSUMER_ICONS: Record<ConsumerChip, LucideIcon> = {

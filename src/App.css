@@ -880,8 +880,8 @@
 @media (min-width: 921px) {
   .detail-panel,
   .route-panel {
-    top: 188px;
-    max-height: calc(100vh - 204px);
+    top: 78px;
+    max-height: calc(100vh - 94px);
   }
 }
 

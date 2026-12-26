@@ -103,7 +103,7 @@ export function LiveHarvestModal({
 
         {onOpenFarmerPortal && (
           <button type="button" className="btn btn-maps btn-block" onClick={onOpenFarmerPortal}>
-            {t.farmerSoy}
+            {t.farmerPublish30}
           </button>
         )}
         <button type="button" className="btn btn-add btn-block" onClick={() => setComposing((value) => !value)}>

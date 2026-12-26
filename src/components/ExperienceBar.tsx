@@ -2,39 +2,22 @@ import type { ConsumerChip } from '../types'
 import { useI18n } from '../lib/i18n'
 import { CONSUMER_ICONS, Icon, SlidersHorizontal } from './icons'
 
-const CONSUMER_CHIPS: ConsumerChip[] = [
-  'todo',
-  'animales',
-  'cafe-cacao',
-  'cosecha',
-  'almuerzo',
-  'flores',
-  'tours',
-  'compra',
-]
+const CONSUMER_CHIPS: ConsumerChip[] = ['todo', 'cafe-cacao', 'animales', 'cosecha', 'flores', 'almuerzo']
 
 interface ExperienceBarProps {
   consumer: ConsumerChip
-  resultCount: number
   filtersOpen: boolean
   activeFilterCount: number
   onConsumer: (value: ConsumerChip) => void
   onToggleFilters: () => void
-  onClear: () => void
-  bestWeatherOnly?: boolean
-  onBestWeather?: () => void
 }
 
 export function ExperienceBar({
   consumer,
-  resultCount,
   filtersOpen,
   activeFilterCount,
   onConsumer,
   onToggleFilters,
-  onClear,
-  bestWeatherOnly = false,
-  onBestWeather,
 }: ExperienceBarProps) {
   const { t, consumerLabel } = useI18n()
 
@@ -51,21 +34,6 @@ export function ExperienceBar({
           {t.filters}
           {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
         </button>
-        {onBestWeather && (
-          <button
-            type="button"
-            className={`season-pill best-weather-pill${bestWeatherOnly ? ' is-on' : ''}`}
-            aria-pressed={bestWeatherOnly}
-            onClick={onBestWeather}
-          >
-            {t.bestWeather}
-          </button>
-        )}
-        {(consumer !== 'todo' || activeFilterCount > 0) && (
-          <button type="button" className="text-link experience-clear" onClick={onClear}>
-            {t.clearFilters}
-          </button>
-        )}
       </div>
       <div className="experience-scroll">
         {CONSUMER_CHIPS.map((chip) => {
@@ -84,7 +52,6 @@ export function ExperienceBar({
           )
         })}
       </div>
-      <span className="sr-only">{t.farmsReady(resultCount)}</span>
     </section>
   )
 }

@@ -8,7 +8,9 @@ import type {
   SortMode,
   UserOrigin,
 } from '../types'
+import type { SeasonItemId } from '../lib/season'
 import { useI18n } from '../lib/i18n'
+import { SeasonBanner } from './SeasonBanner'
 
 interface FiltersPanelProps {
   category: CategoryFilter
@@ -22,6 +24,9 @@ interface FiltersPanelProps {
   sort: SortMode
   favoritesOnly: boolean
   favoriteCount: number
+  seasonFilter: SeasonItemId | 'all' | null
+  bestWeatherOnly: boolean
+  openNowOnly: boolean
   onCategory: (value: CategoryFilter) => void
   onRegion: (value: RegionFilter) => void
   onSize: (value: SizeFilter) => void
@@ -31,6 +36,9 @@ interface FiltersPanelProps {
   onRadius: (value: RadiusFilter) => void
   onSort: (value: SortMode) => void
   onFavoritesOnly: (value: boolean) => void
+  onSeason: (value: SeasonItemId | 'all' | null) => void
+  onBestWeather: (value: boolean) => void
+  onOpenNow: (value: boolean) => void
   onBuildFavoritesRoute: () => void
   onClose: () => void
 }
@@ -49,6 +57,9 @@ export function FiltersPanel({
   sort,
   favoritesOnly,
   favoriteCount,
+  seasonFilter,
+  bestWeatherOnly,
+  openNowOnly,
   onCategory,
   onRegion,
   onSize,
@@ -58,6 +69,9 @@ export function FiltersPanel({
   onRadius,
   onSort,
   onFavoritesOnly,
+  onSeason,
+  onBestWeather,
+  onOpenNow,
   onBuildFavoritesRoute,
   onClose,
 }: FiltersPanelProps) {
@@ -69,6 +83,35 @@ export function FiltersPanel({
         <h2>{t.filters}</h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t.close}>
           ×
+        </button>
+      </div>
+
+      <div className="pill-group">
+        <p className="pill-label">{t.inSeason}</p>
+        <SeasonBanner compact active={seasonFilter} onPick={onSeason} />
+      </div>
+
+      <div className="pills">
+        <button
+          type="button"
+          className={`pill${bestWeatherOnly ? ' is-on' : ''}`}
+          onClick={() => onBestWeather(!bestWeatherOnly)}
+        >
+          {t.bestWeather}
+        </button>
+        <button
+          type="button"
+          className={`pill${openNowOnly ? ' is-on' : ''}`}
+          onClick={() => onOpenNow(!openNowOnly)}
+        >
+          {t.openNow}
+        </button>
+        <button
+          type="button"
+          className={`pill${size === 'pequena' ? ' is-on' : ''}`}
+          onClick={() => onSize(size === 'pequena' ? 'todas' : 'pequena')}
+        >
+          {t.smallFarmsOnly}
         </button>
       </div>
 

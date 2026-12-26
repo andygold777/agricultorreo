@@ -13,7 +13,6 @@ import {
 import { PR_PUEBLO_COUNT } from '../lib/pueblos'
 import { PuertoRicoMap } from './PuertoRicoMap'
 import { BADGE_ICONS, Icon } from './icons'
-import { FieldAlbum } from './FieldAlbum'
 
 interface PueblosViewProps {
   farms: Farm[]
@@ -196,8 +195,6 @@ export function PueblosView({
           ))}
         </div>
       </section>
-
-      <FieldAlbum onOpenFarm={onOpenFarm} />
 
       <section>
         <h2>{t.passportStamps}</h2>

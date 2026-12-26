@@ -29,6 +29,7 @@ interface WeekendViewProps {
     message: string
     whatsapp: string
   }) => Promise<void>
+  onLoadCollection?: (farmIds: string[]) => void
 }
 
 export function WeekendView({
@@ -41,8 +42,10 @@ export function WeekendView({
   onSeasonPick,
   seasonFilter,
   onPublish,
+  onLoadCollection,
 }: WeekendViewProps) {
   const { t, lang } = useI18n()
+  const [openCollection, setOpenCollection] = useState<WeekendCollectionId | null>(null)
   const seasonFarms = useMemo(
     () => (seasonFilter ? farms.filter((farm) => farmMatchesSeason(farm, seasonFilter)) : farms),
     [farms, seasonFilter],
@@ -128,11 +131,36 @@ export function WeekendView({
 
       {seasonFilter && collections.length === 0 && <p className="empty-list">{t.seasonEmpty}</p>}
 
-      {collections.map((collection) => (
+      <div className="weekend-collection-picks">
+        {collections.map((collection) => (
+          <button
+            key={collection.id}
+            type="button"
+            className={`weekend-collection-pick${openCollection === collection.id ? ' is-on' : ''}`}
+            onClick={() => setOpenCollection(collection.id)}
+          >
+            <Icon icon={WEEKEND_ICONS[collection.id]} size={16} />
+            {titles[collection.id]}
+          </button>
+        ))}
+      </div>
+
+      {collections
+        .filter((collection) => !openCollection || collection.id === openCollection)
+        .map((collection) => (
         <section key={collection.id} className="weekend-collection">
           <h2>
             <Icon icon={WEEKEND_ICONS[collection.id]} size={18} /> {titles[collection.id]}
           </h2>
+          {onLoadCollection && (
+            <button
+              type="button"
+              className="btn btn-route"
+              onClick={() => onLoadCollection(collection.farms.map((farm) => farm.id))}
+            >
+              {t.loadCollection}
+            </button>
+          )}
           <div className="weekend-scroller">
             {collection.farms.map((farm) => (
               <article key={farm.id} className="weekend-card">

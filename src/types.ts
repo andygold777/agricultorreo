@@ -213,7 +213,9 @@ export interface CommunityStats {
   events?: number
 }
 
-export type AppMode = 'explorar' | 'finde' | 'planner' | 'pueblos' | 'vivo'
+export type AppMode = 'explorar' | 'planear' | 'comunidad'
+export type PlanTab = 'chinchorreo' | 'dia' | 'finde'
+export type CommunityTab = 'pueblos' | 'album' | 'vivo'
 
 export type ConsumerChip =
   | 'todo'

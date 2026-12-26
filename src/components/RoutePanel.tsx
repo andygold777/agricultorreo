@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { Farm, ShoppingItem, UserOrigin } from '../types'
 import { formatMiles } from '../lib/geo'
 import { useI18n } from '../lib/i18n'
-import { multiStopDirectionsUrl } from '../lib/maps'
+import { multiStopDirectionsUrl, wazeDirectionsUrl } from '../lib/maps'
 import { shoppingItemLabel } from '../lib/products'
 import { routeSummary, suggestNextStops } from '../lib/smartRoutes'
 import { SmartRouteBuilder } from './SmartRouteBuilder'
@@ -31,6 +31,8 @@ interface RoutePanelProps {
   onToggleShoppingItem: (id: string) => void
   onAddShoppingItem: (label: string) => void
   onRemoveShoppingItem: (id: string) => void
+  embedded?: boolean
+  onSeeMap?: () => void
 }
 
 export function RoutePanel({
@@ -57,6 +59,8 @@ export function RoutePanel({
   onToggleShoppingItem,
   onAddShoppingItem,
   onRemoveShoppingItem,
+  embedded = false,
+  onSeeMap,
 }: RoutePanelProps) {
   const { t } = useI18n()
   const summary = routeSummary(farms)
@@ -84,7 +88,7 @@ export function RoutePanel({
   }
 
   return (
-    <aside className="route-panel" aria-labelledby="route-title">
+    <aside className={`route-panel${embedded ? ' is-embedded' : ''}`} aria-labelledby="route-title">
       <div className="detail-head">
         <div>
           <p className="eyebrow">{t.routeEyebrow}</p>
@@ -95,10 +99,18 @@ export function RoutePanel({
               : t.routeStops(farms.length, formatMiles(summary.miles), summary.minutes)}
           </p>
         </div>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={t.close}>
-          ×
-        </button>
+        {!embedded && (
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t.close}>
+            ×
+          </button>
+        )}
       </div>
+
+      <ul className="route-steps">
+        <li>{t.routeStep1}</li>
+        <li>{t.routeStep2}</li>
+        <li>{t.routeStep3}</li>
+      </ul>
 
       <div className="route-panel-body" ref={bodyRef}>
       {optimizeMessage && <p className="optimize-toast">{optimizeMessage}</p>}
@@ -179,9 +191,11 @@ export function RoutePanel({
         </section>
       )}
 
-      <button type="button" className="btn btn-soft btn-block plan-launch" onClick={onPlanDay}>
-        {t.planDay}
-      </button>
+      {!embedded && (
+        <button type="button" className="btn btn-soft btn-block plan-launch" onClick={onPlanDay}>
+          {t.planDay}
+        </button>
+      )}
       <SmartRouteBuilder farms={allFarms} origin={origin} onGenerate={onGenerate} />
 
       <section className="shopping-list" aria-labelledby="shopping-title">
@@ -267,9 +281,19 @@ export function RoutePanel({
       </div>
 
       {farms.length > 0 ? (
-        <a className="btn btn-maps btn-block" href={mapsUrl} target="_blank" rel="noreferrer">
-          {t.openMaps}
-        </a>
+        <div className="route-open-actions">
+          <a className="btn btn-maps btn-block" href={mapsUrl} target="_blank" rel="noreferrer">
+            {t.openMaps}
+          </a>
+          <a className="btn btn-soft btn-block" href={wazeDirectionsUrl(farms[0])} target="_blank" rel="noreferrer">
+            {t.waze}
+          </a>
+          {onSeeMap && (
+            <button type="button" className="btn btn-soft btn-block" onClick={onSeeMap}>
+              {t.seeOnMap}
+            </button>
+          )}
+        </div>
       ) : (
         <button type="button" className="btn btn-maps btn-block" disabled>
           {t.openMaps}

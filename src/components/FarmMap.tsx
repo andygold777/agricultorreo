@@ -8,7 +8,7 @@ import {
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { Farm, FarmerUpdate, UserOrigin } from '../types'
-import { driveMinutesFromSanJuan } from '../lib/geo'
+import { driveMinutesBetween, driveMinutesFromSanJuan } from '../lib/geo'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { farmPinKind, FARM_PIN_COLORS } from '../lib/farmPins'
 import {
@@ -275,6 +275,7 @@ export function FarmMap({
   const [ready, setReady] = useState(false)
   const [viewTick, setViewTick] = useState(0)
   const [previewId, setPreviewId] = useState<string | null>(null)
+  const previewIdRef = useRef<string | null>(null)
   const [terrainOn, setTerrainOn] = useState(true)
   const [radarOn, setRadarOn] = useState(false)
   const [radarFrames, setRadarFrames] = useState<RainViewerFrame[]>([])
@@ -408,8 +409,8 @@ export function FarmMap({
     markersRef.current = []
 
     const routeSet = new Set(routeIds)
-    const pinned = farms.filter((farm) => routeSet.has(farm.id) || farm.id === selectedId || farm.id === previewId)
-    const rest = farms.filter((farm) => !routeSet.has(farm.id) && farm.id !== selectedId && farm.id !== previewId)
+    const pinned = farms.filter((farm) => routeSet.has(farm.id) || farm.id === selectedId)
+    const rest = farms.filter((farm) => !routeSet.has(farm.id) && farm.id !== selectedId)
     const items = clusterFarms(map, rest)
 
     const addMarker = (lng: number, lat: number, element: HTMLElement) => {
@@ -436,8 +437,27 @@ export function FarmMap({
         continue
       }
       const element = photoPinElement(item, photos.get(item.id), false, pulseFarmIds.includes(item.id))
+      const revealFarm = (fly: boolean) => {
+        const already = previewIdRef.current === item.id
+        previewIdRef.current = item.id
+        setPreviewId(item.id)
+        onPreviewFarm?.(item.id)
+        if (!fly || already) return
+        map.flyTo({
+          center: [item.lng, item.lat],
+          zoom: FARM_ZOOM,
+          pitch: terrainOn ? FARM_PITCH : 0,
+          duration: FLY_MS,
+          essential: true,
+        })
+      }
+      element.addEventListener('mouseenter', () => {
+        if (window.innerWidth < 921) return
+        revealFarm(true)
+      })
       element.addEventListener('click', (event) => {
         event.stopPropagation()
+        previewIdRef.current = item.id
         setPreviewId(item.id)
         onPreviewFarm?.(item.id)
         map.flyTo({
@@ -459,13 +479,39 @@ export function FarmMap({
           : photoPinElement(
               farm,
               photos.get(farm.id),
-              farm.id === selectedId || farm.id === previewId,
+              farm.id === selectedId,
               pulseFarmIds.includes(farm.id),
             )
-      element.addEventListener('click', (event) => {
-        event.stopPropagation()
+      const revealPinned = (fly: boolean) => {
+        const already = previewIdRef.current === farm.id
+        previewIdRef.current = farm.id
         setPreviewId(farm.id)
         onPreviewFarm?.(farm.id)
+        if (!fly || already) return
+        map.flyTo({
+          center: [farm.lng, farm.lat],
+          zoom: FARM_ZOOM,
+          pitch: terrainOn ? FARM_PITCH : 0,
+          duration: FLY_MS,
+          essential: true,
+        })
+      }
+      element.addEventListener('mouseenter', () => {
+        if (window.innerWidth < 921) return
+        revealPinned(true)
+      })
+      element.addEventListener('click', (event) => {
+        event.stopPropagation()
+        previewIdRef.current = farm.id
+        setPreviewId(farm.id)
+        onPreviewFarm?.(farm.id)
+        map.flyTo({
+          center: [farm.lng, farm.lat],
+          zoom: FARM_ZOOM,
+          pitch: terrainOn ? FARM_PITCH : 0,
+          duration: FLY_MS,
+          essential: true,
+        })
       })
       addMarker(farm.lng, farm.lat, element)
     }
@@ -488,7 +534,6 @@ export function FarmMap({
     origin,
     pendingPin,
     photos,
-    previewId,
     pulseFarmIds,
     ready,
     routeIds,
@@ -729,7 +774,11 @@ export function FarmMap({
   }, [radarOn, ready, zoneWeather, viewTick])
 
   const previewPhoto = previewFarm ? photos.get(previewFarm.id) : undefined
-  const previewDrive = previewFarm ? driveMinutesFromSanJuan(previewFarm) : 0
+  const previewDrive = previewFarm
+    ? origin
+      ? driveMinutesBetween(origin, previewFarm)
+      : driveMinutesFromSanJuan(previewFarm)
+    : 0
   const previewUpdate = previewFarm ? latestFarmerUpdate(farmerUpdates, previewFarm.id) : null
 
   return (
@@ -792,16 +841,15 @@ export function FarmMap({
           {previewPhoto && <img src={previewPhoto.src} alt="" />}
           <strong>{previewFarm.name}</strong>
           <span>
-            {previewFarm.municipality} · {t.fromSanJuan(previewDrive)}
+            {previewFarm.municipality} · {origin ? t.fromYou(previewDrive) : t.fromSanJuan(previewDrive)}
           </span>
           <TelemetryBar farm={previewFarm} liveStatus={previewUpdate?.liveStatus} />
-          <p>{previewFarm.description}</p>
           <div className="map-preview-actions">
-            <button type="button" className="btn btn-soft" onClick={() => onToggleRoute(previewFarm.id)}>
-              {routeIds.includes(previewFarm.id) ? t.inRoute : t.addToRouteShort}
-            </button>
             <button type="button" className="btn btn-maps" onClick={() => onSelectFarm(previewFarm.id)}>
-              {t.viewFarm}
+              {t.viewFarmFull}
+            </button>
+            <button type="button" className="btn btn-soft" onClick={() => onToggleRoute(previewFarm.id)}>
+              {routeIds.includes(previewFarm.id) ? t.inMyRoute : t.addToRouteShort}
             </button>
           </div>
         </article>
