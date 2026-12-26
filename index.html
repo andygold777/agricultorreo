@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#143628" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('agricultorreo-theme')
+          var theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+        } catch (error) {}
+      })()
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Agricultorreo" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <meta
+      name="description"
+      content="Agricultorreo: bilingual map of 84+ Puerto Rico farms for direct shopping, farm experiences, and chinchorreo routes. Directo al agricultor, 0% intermediarios."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Agricultorreo · Mapa de fincas de Puerto Rico</title>
+    <script type="module" crossorigin src="/agricultorreo/assets/index-BMVvH7Hs.js"></script>
+    <link rel="stylesheet" crossorigin href="/agricultorreo/assets/index-CiVT6jbo.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
