@@ -1,0 +1,1103 @@
+.topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  padding: 0 16px;
+  overflow: hidden;
+  background: var(--header);
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-pills {
+  display: none;
+}
+
+.top-actions {
+  flex-wrap: nowrap;
+}
+
+.brand-mark {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.brand-tagline,
+.feature-strip {
+  display: none;
+}
+
+.top-search {
+  min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  border-width: 1px;
+}
+
+.search-near {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.mode-nav {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--soft);
+  border-radius: 999px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.mode-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.mode-pill,
+.bottom-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.mode-pill.is-on {
+  background: var(--leaf);
+  color: #faf7f2;
+}
+
+[data-theme='dark'] .mode-pill.is-on {
+  background: #1f6b52;
+  color: #f5f1e8;
+}
+
+.impact-strip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.rail-impact {
+  padding: 2px 2px 0;
+}
+
+.list-controls {
+  display: none;
+}
+
+.floating-map-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--header) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.floating-map-controls .top-search,
+.list-controls .top-search {
+  display: flex;
+  width: 100%;
+}
+
+.floating-map-controls .search-near,
+.list-controls .search-near {
+  display: inline-flex;
+  align-items: center;
+}
+
+.floating-map-controls .experience-bar,
+.list-controls .experience-bar {
+  padding: 0;
+  background: transparent;
+}
+
+.floating-map-controls .filters-popover,
+.list-controls .filters-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+}
+
+.town-filter-chip {
+  justify-self: start;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.experience-bar {
+  padding: 8px 16px 10px;
+  background: transparent;
+}
+
+.filter-launch {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 8px 12px;
+}
+
+.experience-chip {
+  box-shadow: none;
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+}
+
+.experience-chip.is-on {
+  background: var(--leaf);
+  color: #faf7f2;
+  outline: 0;
+}
+
+[data-theme='dark'] .experience-chip.is-on {
+  background: #1f6b52;
+  color: #f5f1e8;
+}
+
+.workspace {
+  gap: 16px;
+  padding: 0 16px 16px;
+}
+
+.sidebar .suggested {
+  padding: 12px;
+}
+
+.sidebar .suggested h2 {
+  font-size: 1rem;
+}
+
+.farm-list {
+  gap: 10px;
+}
+
+.farm-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: var(--card);
+}
+
+.farm-card-media {
+  position: relative;
+}
+
+.farm-photo-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.farm-photo-weekend {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+
+.farm-card-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(180deg, transparent, rgba(11, 22, 18, 0.38));
+  pointer-events: none;
+}
+
+.cat-chip-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.farm-card-main {
+  padding: 8px 12px 2px;
+}
+
+.sidebar .result-count {
+  display: none;
+}
+
+.farm-card h3 {
+  margin: 0 0 2px;
+  font-family: var(--display);
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+
+.farm-card-blurb {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.farm-card .tag-row {
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.farm-card .experience-pill {
+  padding: 3px 7px;
+  font-size: 0.68rem;
+}
+
+.pin-chip {
+  background: rgba(12, 18, 16, 0.72);
+  color: #faf7f2;
+  backdrop-filter: blur(8px);
+}
+
+.pin-chip.pin-cafe { background: rgba(200, 138, 46, 0.92); }
+.pin-chip.pin-animals { background: rgba(217, 93, 57, 0.92); }
+.pin-chip.pin-harvest { background: rgba(47, 111, 78, 0.92); }
+.pin-chip.pin-flowers { background: rgba(201, 74, 106, 0.92); }
+.pin-chip.pin-table { background: rgba(217, 119, 6, 0.92); }
+
+.route-toggle {
+  align-self: flex-start;
+  margin: 0 12px 10px;
+  width: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.route-toggle.is-on {
+  background: var(--flamboyan);
+  color: white;
+}
+
+.stamp-chip {
+  top: auto;
+  bottom: 10px;
+  left: 10px;
+}
+
+.visit-chip {
+  left: auto;
+  right: 10px;
+  bottom: 10px;
+}
+
+.map-pane {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.map-pane.is-dark .leaflet-tile-pane {
+  filter: none;
+}
+
+.mode-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 16px 24px;
+}
+
+.mode-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+
+.mode-page-head h1,
+.mode-page h2,
+.planner-page h2,
+.harvest-page h2 {
+  margin: 0;
+}
+
+.weekend-collection h2,
+.weekend-events h2,
+.pueblos-page h2 {
+  font-size: 1.25rem;
+}
+
+.weekend-scroller {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+  scroll-snap-type: x mandatory;
+}
+
+.weekend-card,
+.weekend-event,
+.pr-map-wrap,
+.story-preview {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.weekend-card {
+  flex: 0 0 min(280px, 78vw);
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.weekend-card-photo {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.weekend-card-body,
+.weekend-event {
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.weekend-card-body small,
+.weekend-event small {
+  color: var(--muted);
+}
+
+.weekend-card-actions,
+.weekend-events-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.weekend-events-head {
+  justify-content: space-between;
+}
+
+.weekend-event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.pueblos-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pr-map-wrap {
+  position: relative;
+  padding: 12px;
+}
+
+.pr-map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pr-muni {
+  cursor: pointer;
+  stroke: rgba(245, 241, 232, 0.72);
+  stroke-width: 0.8;
+  transition: filter 0.15s ease, stroke-width 0.15s ease;
+}
+
+.pr-muni.is-visited {
+  fill: #f5b73b;
+}
+
+.pr-muni.is-farm {
+  fill: #2a8c62;
+}
+
+.pr-muni.is-empty {
+  fill: #1d332b;
+}
+
+[data-theme='light'] .pr-muni.is-empty {
+  fill: #e4e0d6;
+  stroke: rgba(29, 51, 43, 0.35);
+}
+
+.pr-muni.is-focus {
+  stroke: #f5f1e8;
+  stroke-width: 1.6;
+  filter: brightness(1.08);
+}
+
+.pr-map-tooltip {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 10px));
+  min-width: 148px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 2px;
+  pointer-events: none;
+  font-size: 0.78rem;
+}
+
+.pr-map-tooltip strong {
+  font-size: 0.9rem;
+}
+
+.pr-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pr-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+.pr-swatch.is-visited {
+  background: #f5b73b;
+}
+
+.pr-swatch.has-farm {
+  background: #2a8c62;
+}
+
+.pr-swatch.is-empty {
+  background: #1d332b;
+}
+
+[data-theme='light'] .pr-swatch.is-empty {
+  background: #e4e0d6;
+  border: 1px solid var(--line);
+}
+
+.map-preview-card {
+  display: grid;
+  gap: 6px;
+  min-width: 228px;
+}
+
+.map-preview-card img {
+  width: 100%;
+  height: 124px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.map-preview-card strong {
+  font-size: 0.98rem;
+}
+
+.map-preview-card span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.map-preview-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.map-preview-pills em {
+  font-style: normal;
+  border-radius: 999px;
+  padding: 3px 7px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.map-preview-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.map-preview-actions .btn {
+  flex: 1;
+  padding: 7px 8px;
+  font-size: 0.78rem;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(8, 12, 10, 0.28);
+  opacity: 1;
+}
+
+.leaflet-gl-layer,
+.maplibregl-map,
+.maplibregl-canvas-container,
+.maplibregl-canvas {
+  outline: none;
+}
+
+.maplibregl-ctrl-logo,
+.maplibregl-ctrl-attrib {
+  display: none !important;
+}
+
+.farm-map {
+  background: #dfe8ec;
+}
+
+.farm-map.is-dark {
+  background: #0a0f0d;
+}
+
+.farm-map-popup,
+.leaflet-popup.farm-map-popup {
+  opacity: 1;
+}
+
+.leaflet-popup-content {
+  margin: 10px;
+}
+
+.pr-map-caption {
+  margin: 8px 0 0;
+}
+
+.story-preview {
+  padding: 14px;
+}
+
+.story-preview-image {
+  display: block;
+  width: min(280px, 100%);
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.story-preview-route {
+  width: min(180px, 100%);
+  margin-top: 12px;
+}
+
+.planner-page,
+.harvest-page {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 18px;
+}
+
+.bottom-tabs {
+  display: none;
+}
+
+.btn-add,
+.btn-route {
+  background: var(--flamboyan);
+  box-shadow: none;
+}
+
+.btn-maps {
+  background: var(--leaf);
+  color: #faf7f2;
+}
+
+[data-theme='dark'] .btn-maps {
+  background: #1f6b52;
+  color: #f5f1e8;
+}
+
+@media (max-width: 920px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 52px;
+    max-height: 52px;
+    min-height: 52px;
+    padding: 0 12px;
+  }
+
+  .mode-nav,
+  .rail-impact {
+    display: none;
+  }
+
+  .mobile-pills {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .sidebar .farm-card .tag-row,
+  .sidebar .result-count {
+    display: flex;
+  }
+
+  .sidebar .result-count {
+    display: block;
+  }
+
+  .list-controls {
+    display: grid;
+    gap: 8px;
+  }
+
+  .workspace.view-mapa .list-controls {
+    display: none;
+  }
+
+  .workspace.view-lista .floating-map-controls {
+    display: none;
+  }
+
+  .floating-map-controls {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .map-legend {
+    left: 8px;
+    right: 52px;
+    max-width: calc(100% - 60px);
+    padding: 5px 8px;
+    gap: 7px;
+    font-size: 0.62rem;
+    border-radius: 999px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .experience-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 6px 12px 8px;
+  }
+
+  .app-shell {
+    padding-bottom: 72px;
+  }
+
+  .bottom-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1500;
+    background: var(--header);
+    border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(16px);
+  }
+
+  .bottom-tabs button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 2px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+
+  .bottom-tabs button.is-on {
+    color: var(--flamboyan);
+  }
+
+  .mobile-switch {
+    bottom: 128px;
+  }
+
+  .chinchorreo-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+
+  .map-legend {
+    bottom: 176px;
+  }
+
+  .detail-panel,
+  .route-panel {
+    bottom: 132px;
+  }
+
+  .leaflet-bottom {
+    bottom: 128px;
+  }
+
+  .mode-stage {
+    padding: 8px 12px 96px;
+  }
+
+  .pueblos-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace.view-lista {
+    padding: 0 10px 168px;
+  }
+}
+
+.season-banner {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 88%, #f5b73b 12%);
+}
+
+.season-banner.is-compact {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: transparent;
+}
+
+.season-banner-main {
+  display: grid;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 0;
+}
+
+.sidebar .season-banner-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sidebar .season-action {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+}
+
+.season-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c98412;
+}
+
+.season-lead,
+.season-action {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.season-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+}
+
+.season-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.season-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.season-pill.is-on,
+.season-banner-main.is-on .season-kicker {
+  color: #1a1408;
+}
+
+.season-pill.is-on {
+  background: #f5b73b;
+  border-color: transparent;
+}
+
+.floating-map-controls .season-banner {
+  display: none;
+}
+
+.floating-map-controls .season-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.route-hud {
+  position: absolute;
+  left: 12px;
+  right: auto;
+  bottom: 18px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(520px, calc(100% - 24px));
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--header) 86%, transparent);
+  border: 1px solid color-mix(in srgb, #f5b73b 45%, var(--line));
+  box-shadow: 0 10px 28px rgba(245, 183, 59, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+
+.route-hud strong,
+.route-hud span {
+  display: block;
+}
+
+.route-hud span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.chinchorreo-route,
+.chinchorreo-route-glow {
+  filter: drop-shadow(0 0 8px rgba(245, 183, 59, 0.85));
+}
+
+.farm-pin-svg {
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(8, 12, 10, 0.38));
+}
+
+.farm-pin.is-selected .farm-pin-svg {
+  filter: drop-shadow(0 0 0 2px #f5c451) drop-shadow(0 8px 14px rgba(8, 12, 10, 0.42));
+}
+
+.cluster-pill {
+  min-width: 32px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: #f7f1e6;
+  color: #1a1408;
+  border: 1.5px solid #c88a2e;
+  box-shadow: 0 6px 14px rgba(20, 16, 10, 0.18);
+}
+
+.cluster-pin.is-dark .cluster-pill {
+  background: #121816;
+  color: #f5f1e8;
+  border-color: #d4a24a;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.38);
+}
+
+.pin-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50% 50% 50% 2px;
+  transform: rotate(-45deg);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.pin-dot.pin-cafe { background: #c88a2e; }
+.pin-dot.pin-animals { background: #d95d39; }
+.pin-dot.pin-harvest { background: #2f6f4e; }
+.pin-dot.pin-flowers { background: #c94a6a; }
+.pin-dot.pin-table { background: #d97706; }
+
+.map-legend {
+  left: 12px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  z-index: 1100;
+}
+
+.leaflet-bottom.leaflet-right {
+  right: 10px;
+  bottom: 28px;
+}
+
+.leaflet-control-zoom {
+  border: 0 !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 22px rgba(8, 12, 10, 0.22);
+}
+
+.leaflet-control-zoom a {
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  background: var(--header) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+}
+
+.leaflet-fade-anim .leaflet-popup,
+.leaflet-popup.farm-map-popup,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  opacity: 1 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--card) !important;
+  color: var(--ink);
+}
+
+.chinchorreo-bar-main,
+.chinchorreo-bar-share {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 900;
+}
+
+.chinchorreo-bar-main {
+  flex: 1;
+  text-align: left;
+}
+
+.chinchorreo-bar-share {
+  flex: 0 0 auto;
+  background: rgba(11, 22, 18, 0.18);
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+}
+
+@media (max-width: 920px) {
+  .floating-map-controls .season-banner {
+    display: grid;
+  }
+
+  .route-hud {
+    display: none;
+  }
+
+  .floating-map-controls .season-action {
+    display: none;
+  }
+
+  .floating-map-controls .season-banner {
+    padding: 6px 8px;
+  }
+
+  .floating-map-controls .season-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .leaflet-bottom.leaflet-right {
+    bottom: 136px;
+    right: 8px;
+  }
+
+  .map-legend {
+    left: 8px;
+    right: 52px;
+    bottom: 188px;
+    max-width: calc(100% - 60px);
+    padding: 5px 8px;
+    gap: 6px 8px;
+    font-size: 0.62rem;
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
+    border-radius: 14px;
+  }
+}
+
+@media (min-width: 921px) {
+  .sidebar .season-banner {
+    margin-top: 2px;
+  }
+
+  .detail-panel,
+  .route-panel {
+    top: 70px;
+    max-height: calc(100vh - 86px);
+  }
+}
