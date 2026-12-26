@@ -1,0 +1,1243 @@
+{
+  "updatedAt": "2026-12-26T18:00:00.000Z",
+  "signalsByFarmId": {
+    "frutos-del-guacabo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-22T16:40:00.000Z",
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Vegetales Orgánicos",
+        "Queso de Cabra",
+        "Tienda Agrícola",
+        "Farm-to-Table"
+      ],
+      "surplusAlert": null
+    },
+    "finca-neo-jibairo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-25T12:30:00.000Z",
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Agroecología",
+        "Café",
+        "Frutas y Vegetales",
+        "Pizzería y Bar"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-munoz": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-25T12:20:00.000Z",
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Tours",
+        "Degustación"
+      ],
+      "surplusAlert": null
+    },
+    "quesos-vaca-negra": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Quesos Artesanales",
+        "Yogurt",
+        "Brunch",
+        "Talleres"
+      ],
+      "surplusAlert": null
+    },
+    "hato-don-benja": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Vaquería",
+        "Animales",
+        "Familiar",
+        "Picnic"
+      ],
+      "surplusAlert": null
+    },
+    "bacoa-finca-fogon": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Farm-to-Table",
+        "Gastronomía",
+        "Huertos"
+      ],
+      "surplusAlert": null
+    },
+    "finca-la-zafra": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Farm-to-Table",
+        "Cosecha",
+        "Agroturismo"
+      ],
+      "surplusAlert": null
+    },
+    "finca-pastoreo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-20T17:30:00.000Z",
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Familiar",
+        "Animales",
+        "Pizzas Artesanales",
+        "Mantecados"
+      ],
+      "surplusAlert": null
+    },
+    "la-granja-del-abuelo": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Familiar",
+        "Animales",
+        "Aventura",
+        "Niños"
+      ],
+      "surplusAlert": null
+    },
+    "semila-cacao-farm": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Cacao",
+        "Chocolate Artesanal",
+        "Agroecología"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-terruno-js": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Cacao",
+        "Chocolate Artesanal",
+        "Montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-san-pedro": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-21T14:10:00.000Z",
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Historia",
+        "Coffee Shop",
+        "Montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-tres-picachos": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Familiar",
+        "Montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-tres-angeles": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Agroturismo",
+        "Montaña",
+        "Coffee Shop"
+      ],
+      "surplusAlert": null
+    },
+    "sandra-farms": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Chocolate Artesanal",
+        "Sostenible",
+        "Montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-pomarrosa": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Montaña",
+        "Hospedaje",
+        "Desayuno"
+      ],
+      "surplusAlert": null
+    },
+    "apiturismo-yauco": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Miel Local",
+        "Abejas",
+        "Educativo",
+        "Montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-cabezona": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Piña",
+        "Frutas Frescas",
+        "Sostenible"
+      ],
+      "surplusAlert": null
+    },
+    "finca-don-manuel": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Piña",
+        "Plátano",
+        "Papaya",
+        "Paseo en Carreta"
+      ],
+      "surplusAlert": null
+    },
+    "entrepanas-utuado": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Pana",
+        "Animales",
+        "Familiar",
+        "Superalimentos"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-moraica": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Montaña",
+        "Tours"
+      ],
+      "surplusAlert": null
+    },
+    "martinez-dairy": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Vaquería",
+        "Educativo",
+        "Familiar",
+        "Leche"
+      ],
+      "surplusAlert": null
+    },
+    "plantacion-velazquez-irizarry-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Culantro"
+      ],
+      "surplusAlert": null
+    },
+    "finca-maria-luisa": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Viandas",
+        "Chinas",
+        "Plátanos"
+      ],
+      "surplusAlert": null
+    },
+    "buenavita-farms": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Rábano"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-el-portico": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Viandas",
+        "Ajíes",
+        "Plátanos"
+      ],
+      "surplusAlert": null
+    },
+    "bb-farms": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Plantas Ornamentales"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-mi-remanso": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Recao"
+      ],
+      "surplusAlert": null
+    },
+    "carlos-martinez": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Viandas",
+        "Plátanos",
+        "Guineos Verde",
+        "Yuca"
+      ],
+      "surplusAlert": null
+    },
+    "oscars-farms": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Viandas",
+        "Rábano"
+      ],
+      "surplusAlert": null
+    },
+    "jc-farm": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Viandas",
+        "Hidropónico",
+        "Plátanos",
+        "Chayote"
+      ],
+      "surplusAlert": null
+    },
+    "hidrocultivos-carolinenses-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Viandas",
+        "Hidropónico"
+      ],
+      "surplusAlert": null
+    },
+    "destellos-de-luz": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Viandas"
+      ],
+      "surplusAlert": null
+    },
+    "olga-i-bordoy-capetillo": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Especias",
+        "Granos",
+        "Vegetales"
+      ],
+      "surplusAlert": null
+    },
+    "finca-robles": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Cilantrillo",
+        "Lechuga"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-ruby": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Viandas",
+        "Plátanos",
+        "Yautía"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-rs": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Viandas",
+        "Plátanos"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-encanto-natural": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Viandas",
+        "Guineos Verde"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-don-pancho": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Viandas",
+        "Plátanos",
+        "Guineos"
+      ],
+      "surplusAlert": null
+    },
+    "finca-el-mango": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Viandas",
+        "Plátanos",
+        "Ñame"
+      ],
+      "surplusAlert": null
+    },
+    "agricultora-marla-molina": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Viandas",
+        "Plátanos Maduros",
+        "Plátanos Verdes"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-retono": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Ajíes"
+      ],
+      "surplusAlert": null
+    },
+    "finca-las-matitas": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Ajíes",
+        "Recao"
+      ],
+      "surplusAlert": null
+    },
+    "estancia-santa-rita": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Granos",
+        "Lácteos"
+      ],
+      "surplusAlert": null
+    },
+    "diverse-caro-growers": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Lechuga",
+        "Menta"
+      ],
+      "surplusAlert": null
+    },
+    "mi-finquita": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Ajíes",
+        "Cilantrillo",
+        "Recao"
+      ],
+      "surplusAlert": null
+    },
+    "rancho-delicias": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Viandas",
+        "Papaya",
+        "Guineos"
+      ],
+      "surplusAlert": null
+    },
+    "josue-pinto-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Ajíes"
+      ],
+      "surplusAlert": null
+    },
+    "finca-ecologica-el-tazumal": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Plantas Medicinales",
+        "Plantas Ornamentales",
+        "Vegetales",
+        "Viandas"
+      ],
+      "surplusAlert": null
+    },
+    "pescaderia-caro-valle": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Mariscos",
+        "Chillo",
+        "Langostas",
+        "Pez espada"
+      ],
+      "surplusAlert": null
+    },
+    "agroempresas-atabey-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Aguacates"
+      ],
+      "surplusAlert": null
+    },
+    "soto-farm": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Melón"
+      ],
+      "surplusAlert": null
+    },
+    "puraemuna": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Granos",
+        "Productos derivados",
+        "Vegetales"
+      ],
+      "surplusAlert": null
+    },
+    "el-girasolero": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Miel",
+        "Plantas Ornamentales",
+        "Productos derivados"
+      ],
+      "surplusAlert": null
+    },
+    "finca-y-productos-el-namero": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Granos",
+        "Lácteos",
+        "Miel"
+      ],
+      "surplusAlert": null
+    },
+    "pescaderia-bahia-puerto-real": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Mariscos",
+        "Chillo",
+        "Mero",
+        "Pez espada"
+      ],
+      "surplusAlert": null
+    },
+    "pesca-de-aqui": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Mariscos",
+        "Productos derivados",
+        "Langostas",
+        "Chillo"
+      ],
+      "surplusAlert": null
+    },
+    "viandabuena": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Guineos"
+      ],
+      "surplusAlert": null
+    },
+    "the-glendys-farm-corp": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Productos derivados",
+        "Vegetales"
+      ],
+      "surplusAlert": null
+    },
+    "finca-el-reverdecer": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Granos",
+        "Vegetales"
+      ],
+      "surplusAlert": null
+    },
+    "la-micro-finca": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Zanahorias"
+      ],
+      "surplusAlert": null
+    },
+    "finca-quintana-jorge": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Miel",
+        "Vegetales"
+      ],
+      "surplusAlert": null
+    },
+    "empresas-agricolas-rucayoan-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Calabazas"
+      ],
+      "surplusAlert": null
+    },
+    "productos-hacienda-negron": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Viandas"
+      ],
+      "surplusAlert": null
+    },
+    "agg-corporation": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Viandas",
+        "Hidropónico"
+      ],
+      "surplusAlert": null
+    },
+    "familiar-renacer": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Granos",
+        "Vegetales",
+        "Ensalada"
+      ],
+      "surplusAlert": null
+    },
+    "finca-candelas": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Menta"
+      ],
+      "surplusAlert": null
+    },
+    "finca-aponte": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Ajíes",
+        "Recao"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-agroecologica-recaos-ortiz-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Vegetales",
+        "Viandas"
+      ],
+      "surplusAlert": null
+    },
+    "finca-el-paraiso": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Lechuga",
+        "Lechuga Romana"
+      ],
+      "surplusAlert": null
+    },
+    "finca-green-leaf-products-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Lechuga Tropicana",
+        "Cilantrillo"
+      ],
+      "surplusAlert": null
+    },
+    "esteban-y-angel-morales": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Vegetales",
+        "Viandas",
+        "Aguacates"
+      ],
+      "surplusAlert": null
+    },
+    "johnnys-hydroponics-farm": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Vegetales",
+        "Viandas",
+        "Hidropónico"
+      ],
+      "surplusAlert": null
+    },
+    "finca-la-terapia": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Granos",
+        "Vegetales",
+        "Pepinillos"
+      ],
+      "surplusAlert": null
+    },
+    "finca-ilan-ilan": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Huevos",
+        "Plantas Ornamentales"
+      ],
+      "surplusAlert": null
+    },
+    "cosecha-don-juan-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Granos",
+        "Huevos",
+        "Ajíes"
+      ],
+      "surplusAlert": null
+    },
+    "finca-flores-veguilla": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Viandas",
+        "Guineos",
+        "Plátanos"
+      ],
+      "surplusAlert": null
+    },
+    "jm-products-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Vegetales",
+        "Hidropónico",
+        "Lechuga Tropicana",
+        "Cilantrillo"
+      ],
+      "surplusAlert": null
+    },
+    "finca-don-quique": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Huevos",
+        "Viandas",
+        "Aguacates"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-beridel-torres-inc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Productos derivados",
+        "Vegetales",
+        "Hidropónico"
+      ],
+      "surplusAlert": null
+    },
+    "empresas-ppc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Especias",
+        "Frutas",
+        "Plantas Medicinales",
+        "Productos derivados"
+      ],
+      "surplusAlert": null
+    },
+    "campo-alegre": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Piñas"
+      ],
+      "surplusAlert": null
+    },
+    "finca-brutal-llc": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Frutas",
+        "Huevos",
+        "Lácteos",
+        "Pollo"
+      ],
+      "surplusAlert": null
+    },
+    "finca-calichi-cafe-de-reyes": {
+      "status": "confirm",
+      "lastVerifiedAt": null,
+      "sources": [
+        "Google Maps",
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Especias",
+        "Frutas",
+        "Huevos"
+      ],
+      "surplusAlert": null
+    }
+  }
+}

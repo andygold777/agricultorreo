@@ -1,4 +1,4 @@
-const CACHE = 'agricultorreo-v9'
+const CACHE = 'agricultorreo-v10'
 
 function scoped(path) {
   return new URL(path, self.registration.scope).toString()
@@ -13,6 +13,7 @@ self.addEventListener('install', (event) => {
         scoped('./favicon.svg'),
         scoped('./icon-192.png'),
         scoped('./icon-512.png'),
+        scoped('./data/live-signals.json'),
       ]),
     ),
   )
