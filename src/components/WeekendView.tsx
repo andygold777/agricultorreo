@@ -29,7 +29,8 @@ interface WeekendViewProps {
     message: string
     whatsapp: string
   }) => Promise<void>
-  onLoadCollection?: (farmIds: string[]) => void
+  onLoadCollection?: (farmIds: string[], slug?: string) => void
+  onSharePlan?: (slug: string, farmIds: string[], title: string) => void
 }
 
 export function WeekendView({
@@ -43,6 +44,7 @@ export function WeekendView({
   seasonFilter,
   onPublish,
   onLoadCollection,
+  onSharePlan,
 }: WeekendViewProps) {
   const { t, lang } = useI18n()
   const [openCollection, setOpenCollection] = useState<WeekendCollectionId | null>(null)
@@ -77,8 +79,9 @@ export function WeekendView({
   const titles: Record<WeekendCollectionId, string> = {
     cafe: t.weekendCoffee,
     familia: t.weekendFamily,
+    sanjuan: t.weekendSanJuan,
     almuerzo: t.weekendLunch,
-    neverita: t.weekendCooler,
+    oeste: t.weekendWest,
   }
 
   function pickFarm(id: string) {
@@ -152,15 +155,37 @@ export function WeekendView({
           <h2>
             <Icon icon={WEEKEND_ICONS[collection.id]} size={18} /> {titles[collection.id]}
           </h2>
-          {onLoadCollection && (
-            <button
-              type="button"
-              className="btn btn-route"
-              onClick={() => onLoadCollection(collection.farms.map((farm) => farm.id))}
-            >
-              {t.loadCollection}
-            </button>
-          )}
+          <div className="weekend-plan-actions">
+            {onLoadCollection && (
+              <button
+                type="button"
+                className="btn btn-route"
+                onClick={() =>
+                  onLoadCollection(
+                    collection.farms.map((farm) => farm.id),
+                    collection.slug,
+                  )
+                }
+              >
+                {t.loadCollection}
+              </button>
+            )}
+            {onSharePlan && (
+              <button
+                type="button"
+                className="btn btn-maps"
+                onClick={() =>
+                  onSharePlan(
+                    collection.slug,
+                    collection.farms.map((farm) => farm.id),
+                    titles[collection.id],
+                  )
+                }
+              >
+                {t.sharePlan}
+              </button>
+            )}
+          </div>
           <div className="weekend-scroller">
             {collection.farms.map((farm) => (
               <article key={farm.id} className="weekend-card">

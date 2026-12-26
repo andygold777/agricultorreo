@@ -16,7 +16,16 @@ export function SeasonBanner({ active, compact = false, onPick }: SeasonBannerPr
 
   return (
     <section className={`season-banner${compact ? ' is-compact' : ''}${active ? ' is-on' : ''}`} aria-label={title}>
-      {!compact && (
+      {compact ? (
+        <div className="season-strip-head">
+          <span className="season-kicker">{title}</span>
+          {active && (
+            <button type="button" className="text-link" onClick={() => onPick(null)}>
+              {t.clearNow}
+            </button>
+          )}
+        </div>
+      ) : (
         <button
           type="button"
           className={`season-banner-main${active === 'all' ? ' is-on' : ''}`}

@@ -138,11 +138,46 @@
 
 .farm-map {
   position: relative;
-  background: #dfe8ec;
+  background: #8ec8e4;
+}
+
+.farm-map.is-satellite .maplibregl-canvas {
+  filter: brightness(1.52) saturate(1.28) contrast(1.05);
 }
 
 .farm-map.is-dark {
-  background: #0a0f0d;
+  background: #7eb6d4;
+}
+
+.map-style-switch {
+  position: absolute;
+  right: 16px;
+  bottom: 248px;
+  z-index: 20;
+  display: flex;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--header);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+
+.map-style-switch button {
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 0 12px;
+}
+
+.map-style-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.map-style-switch button.is-on {
+  background: color-mix(in srgb, #2f6f4e 16%, transparent);
 }
 
 .map-control-pill {
@@ -620,6 +655,18 @@
     bottom: 196px;
   }
 
+  .map-style-switch {
+    left: 10px;
+    right: auto;
+    bottom: 292px;
+  }
+
+  .map-style-switch button {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
   .map-control-pill {
     right: 10px;
     bottom: 248px;
@@ -726,16 +773,26 @@
 
 .app-shell.mode-explorar .sidebar .experience-bar,
 .app-shell.mode-explorar .floating-map-controls .experience-bar {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 8px;
   min-width: 0;
 }
 
 .app-shell.mode-explorar .sidebar .experience-tools,
 .app-shell.mode-explorar .floating-map-controls .experience-tools {
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.staple-launch {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 36px;
+  white-space: nowrap;
 }
 
 .app-shell.mode-explorar .sidebar .experience-scroll,
@@ -981,6 +1038,107 @@
   padding-bottom: 2px;
 }
 
+.app-shell.mode-explorar .sidebar .season-banner.is-compact .season-pills {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.season-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.experience-chip.is-staple {
+  border-color: color-mix(in srgb, #c85a32 45%, var(--line));
+  background: color-mix(in srgb, #c85a32 10%, var(--card));
+}
+
+.staple-chip,
+.staple-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.staple-chip {
+  background: color-mix(in srgb, #2f6f4e 14%, var(--card));
+  color: #1d4a34;
+}
+
+.staple-tag {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.farm-story,
+.impact-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.farm-story h3,
+.impact-card h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+}
+
+.farm-story p,
+.impact-lead {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.impact-card {
+  margin: 0 0 16px;
+  background: color-mix(in srgb, var(--card) 88%, #d9a441 12%);
+}
+
+.impact-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.impact-stats div {
+  display: grid;
+  gap: 4px;
+}
+
+.impact-stats strong {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.impact-stats span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.weekend-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+[data-theme='dark'] .staple-chip {
+  color: #d7f0e2;
+}
+
 .postcard-theme-toggle {
   display: flex;
   gap: 8px;
@@ -1032,8 +1190,18 @@
 .hub-page {
   display: grid;
   gap: 16px;
+  width: min(1080px, 100%);
   max-width: 1080px;
+  min-width: 0;
   margin: 0 auto;
+}
+
+.hub-page > *,
+.mode-page,
+.weekend-page,
+.weekend-collection {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hub-pills {
@@ -1172,6 +1340,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .weekend-collection-pick {

@@ -101,10 +101,7 @@ export function loadTheme(): Theme {
     const raw = localStorage.getItem(THEME_KEY)
     if (raw === 'dark' || raw === 'light') return raw
   } catch {
-    // Fall through to the system preference on first visit.
-  }
-  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark'
+    // First visit stays in daytime mode until the visitor chooses otherwise.
   }
   return 'light'
 }

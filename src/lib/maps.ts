@@ -63,12 +63,23 @@ export function shareRouteUrl(farmIds: string[], href = window.location.href): s
   const url = new URL(href)
   const params = new URLSearchParams(url.search)
   params.delete('ruta')
+  params.delete('plan')
   const rest = params.toString()
   if (farmIds.length === 0) {
     url.search = rest
   } else {
     url.search = rest ? `${rest}&ruta=${farmIds.join(',')}` : `ruta=${farmIds.join(',')}`
   }
+  return url.toString()
+}
+
+export function sharePlanUrl(slug: string, href = window.location.href): string {
+  const url = new URL(href)
+  const params = new URLSearchParams(url.search)
+  params.delete('ruta')
+  params.delete('plan')
+  const rest = params.toString()
+  url.search = rest ? `${rest}&plan=${encodeURIComponent(slug)}` : `plan=${encodeURIComponent(slug)}`
   return url.toString()
 }
 
@@ -79,4 +90,9 @@ export function parseRouteParam(search: string): string[] {
     .split(',')
     .map((id) => id.trim())
     .filter(Boolean)
+}
+
+export function parsePlanParam(search: string): string | null {
+  const raw = new URLSearchParams(search).get('plan')
+  return raw?.trim() || null
 }

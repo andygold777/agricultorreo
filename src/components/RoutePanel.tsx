@@ -263,8 +263,8 @@ export function RoutePanel({
         <button type="button" className="btn btn-soft" onClick={onOptimize} disabled={farms.length < 3}>
           {t.optimize}
         </button>
-        <button type="button" className="btn btn-soft" onClick={onShare} disabled={farms.length === 0}>
-          {t.share}
+        <button type="button" className="btn btn-maps" onClick={onShare} disabled={farms.length === 0}>
+          {t.sharePlan}
         </button>
         <button type="button" className="btn btn-maps" onClick={onShareStory} disabled={farms.length === 0}>
           {t.shareRouteStory}

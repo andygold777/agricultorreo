@@ -3,16 +3,16 @@ import { farmHaystack } from './products'
 import { fold } from './text'
 
 export type SeasonItemId =
-  | 'cafe-altura'
-  | 'gandules'
-  | 'citricos'
-  | 'calabaza'
-  | 'parcha'
-  | 'recao'
+  | 'cafe-cordillera'
+  | 'citricos-aguacate'
+  | 'viandas'
+  | 'huevos'
+  | 'miel'
+  | 'queso'
+  | 'vegetales-recao'
 
 export interface SeasonItem {
   id: SeasonItemId
-  emoji: string
   labelEs: string
   labelEn: string
 }
@@ -25,56 +25,56 @@ export interface SeasonWindow {
   items: SeasonItem[]
 }
 
-const WINTER_ITEMS: SeasonItem[] = [
-  { id: 'cafe-altura', emoji: '☕', labelEs: 'Café de altura', labelEn: 'Mountain coffee' },
-  { id: 'gandules', emoji: '🟢', labelEs: 'Gandules frescos', labelEn: 'Fresh pigeon peas' },
-  { id: 'citricos', emoji: '🍊', labelEs: 'Chinas y toronjas', labelEn: 'Oranges and grapefruit' },
-  { id: 'calabaza', emoji: '🎃', labelEs: 'Calabaza', labelEn: 'Pumpkin' },
-  { id: 'parcha', emoji: '💛', labelEs: 'Parcha', labelEn: 'Passion fruit' },
-  { id: 'recao', emoji: '🌿', labelEs: 'Cilantro y recao', labelEn: 'Cilantro and recao' },
+const YEAR_STAPLES: SeasonItem[] = [
+  { id: 'viandas', labelEs: 'Viandas y plátanos', labelEn: 'Viandas and plantains' },
+  { id: 'huevos', labelEs: 'Huevos de patio', labelEn: 'Yard eggs' },
+  { id: 'miel', labelEs: 'Miel cruda', labelEn: 'Raw honey' },
+  { id: 'queso', labelEs: 'Queso del país', labelEn: 'Local cheese' },
+  { id: 'vegetales-recao', labelEs: 'Vegetales y recao', labelEn: 'Vegetables and recao' },
 ]
 
 const SEASONS: SeasonWindow[] = [
   {
     id: 'invierno',
-    months: [12, 1],
-    titleEs: 'En temporada en Puerto Rico',
-    titleEn: 'In season in Puerto Rico',
-    items: WINTER_ITEMS,
+    months: [12, 1, 2],
+    titleEs: 'Cosecha de Temporada en PR',
+    titleEn: 'Seasonal harvest in PR',
+    items: [
+      { id: 'cafe-cordillera', labelEs: 'Café de la Cordillera', labelEn: 'Cordillera coffee' },
+      { id: 'citricos-aguacate', labelEs: 'Cítricos y aguacates', labelEn: 'Citrus and avocados' },
+      ...YEAR_STAPLES,
+    ],
   },
   {
     id: 'primavera',
-    months: [2, 3, 4],
-    titleEs: 'En temporada en Puerto Rico',
-    titleEn: 'In season in Puerto Rico',
+    months: [3, 4, 5],
+    titleEs: 'Cosecha de Temporada en PR',
+    titleEn: 'Seasonal harvest in PR',
     items: [
-      { id: 'cafe-altura', emoji: '☕', labelEs: 'Café de altura', labelEn: 'Mountain coffee' },
-      { id: 'citricos', emoji: '🍊', labelEs: 'Chinas y toronjas', labelEn: 'Oranges and grapefruit' },
-      { id: 'recao', emoji: '🌿', labelEs: 'Cilantro y recao', labelEn: 'Cilantro and recao' },
-      { id: 'parcha', emoji: '💛', labelEs: 'Parcha', labelEn: 'Passion fruit' },
+      { id: 'citricos-aguacate', labelEs: 'Cítricos y aguacates', labelEn: 'Citrus and avocados' },
+      { id: 'cafe-cordillera', labelEs: 'Café de la Cordillera', labelEn: 'Cordillera coffee' },
+      ...YEAR_STAPLES,
     ],
   },
   {
     id: 'verano',
-    months: [5, 6, 7, 8],
-    titleEs: 'En temporada en Puerto Rico',
-    titleEn: 'In season in Puerto Rico',
+    months: [6, 7, 8, 9],
+    titleEs: 'Cosecha de Temporada en PR',
+    titleEn: 'Seasonal harvest in PR',
     items: [
-      { id: 'parcha', emoji: '💛', labelEs: 'Parcha', labelEn: 'Passion fruit' },
-      { id: 'calabaza', emoji: '🎃', labelEs: 'Calabaza', labelEn: 'Pumpkin' },
-      { id: 'recao', emoji: '🌿', labelEs: 'Cilantro y recao', labelEn: 'Cilantro and recao' },
+      { id: 'citricos-aguacate', labelEs: 'Cítricos y aguacates', labelEn: 'Citrus and avocados' },
+      ...YEAR_STAPLES,
     ],
   },
   {
     id: 'otono',
-    months: [9, 10, 11],
-    titleEs: 'En temporada en Puerto Rico',
-    titleEn: 'In season in Puerto Rico',
+    months: [10, 11],
+    titleEs: 'Cosecha de Temporada en PR',
+    titleEn: 'Seasonal harvest in PR',
     items: [
-      { id: 'cafe-altura', emoji: '☕', labelEs: 'Café de altura', labelEn: 'Mountain coffee' },
-      { id: 'gandules', emoji: '🟢', labelEs: 'Gandules frescos', labelEn: 'Fresh pigeon peas' },
-      { id: 'calabaza', emoji: '🎃', labelEs: 'Calabaza', labelEn: 'Pumpkin' },
-      { id: 'recao', emoji: '🌿', labelEs: 'Cilantro y recao', labelEn: 'Cilantro and recao' },
+      { id: 'cafe-cordillera', labelEs: 'Café de la Cordillera', labelEn: 'Cordillera coffee' },
+      { id: 'citricos-aguacate', labelEs: 'Cítricos y aguacates', labelEn: 'Citrus and avocados' },
+      ...YEAR_STAPLES,
     ],
   },
 ]
@@ -95,14 +95,36 @@ export function currentSeason(date = new Date()): SeasonWindow {
 
 export function farmMatchesSeasonItem(farm: Farm, item: SeasonItemId): boolean {
   const haystack = farmHaystack(farm)
-  if (item === 'cafe-altura') return isCoffeeFarm(farm)
-  if (item === 'gandules') return haystack.includes('gandul')
-  if (item === 'citricos') {
-    return hasWord(haystack, 'china') || hasWord(haystack, 'chinas') || haystack.includes('toronja') || haystack.includes('mandarina')
+  if (item === 'cafe-cordillera') return isCoffeeFarm(farm)
+  if (item === 'citricos-aguacate') {
+    return (
+      hasWord(haystack, 'china') ||
+      hasWord(haystack, 'chinas') ||
+      haystack.includes('toronja') ||
+      haystack.includes('mandarina') ||
+      haystack.includes('citric') ||
+      haystack.includes('aguacate')
+    )
   }
-  if (item === 'calabaza') return haystack.includes('calabaza')
-  if (item === 'parcha') return haystack.includes('parcha')
-  return haystack.includes('cilantr') || haystack.includes('recao') || haystack.includes('culantro')
+  if (item === 'viandas') {
+    return (
+      haystack.includes('vianda') ||
+      haystack.includes('platano') ||
+      haystack.includes('yautia') ||
+      haystack.includes('yuca') ||
+      hasWord(haystack, 'name')
+    )
+  }
+  if (item === 'huevos') return haystack.includes('huevo')
+  if (item === 'miel') return haystack.includes('miel')
+  if (item === 'queso') return haystack.includes('queso')
+  return (
+    haystack.includes('vegetal') ||
+    haystack.includes('recao') ||
+    haystack.includes('cilantr') ||
+    haystack.includes('lechuga') ||
+    haystack.includes('hortaliza')
+  )
 }
 
 export function farmMatchesSeason(farm: Farm, item: SeasonItemId | 'all' | null, date = new Date()): boolean {

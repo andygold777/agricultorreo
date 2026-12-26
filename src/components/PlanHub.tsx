@@ -25,7 +25,8 @@ interface PlanHubProps {
   onOpenFarm: (id: string) => void
   onToggleRoute: (id: string) => void
   onNeedGps: () => void
-  onLoadRoute: (ids: string[]) => void
+  onLoadRoute: (ids: string[], slug?: string) => void
+  onSharePlan: (slug: string, farmIds: string[], title: string) => void
   onMove: (index: number, direction: -1 | 1) => void
   onRemove: (id: string) => void
   onOptimize: () => void
@@ -69,6 +70,7 @@ export function PlanHub({
   onToggleRoute,
   onNeedGps,
   onLoadRoute,
+  onSharePlan,
   onMove,
   onRemove,
   onOptimize,
@@ -160,6 +162,7 @@ export function PlanHub({
           onSeasonPick={onSeasonPick}
           onPublish={onPublishEvent}
           onLoadCollection={onLoadRoute}
+          onSharePlan={onSharePlan}
         />
       )}
     </section>

@@ -2,7 +2,14 @@ import type { ConsumerChip } from '../types'
 import { useI18n } from '../lib/i18n'
 import { CONSUMER_ICONS, Icon, SlidersHorizontal } from './icons'
 
-const CONSUMER_CHIPS: ConsumerChip[] = ['todo', 'cafe-cacao', 'animales', 'cosecha', 'flores', 'almuerzo']
+const CONSUMER_CHIPS: ConsumerChip[] = [
+  'todo',
+  'cafe-cacao',
+  'animales',
+  'cosecha',
+  'flores',
+  'almuerzo',
+]
 
 interface ExperienceBarProps {
   consumer: ConsumerChip
@@ -33,6 +40,15 @@ export function ExperienceBar({
           <Icon icon={SlidersHorizontal} size={14} />
           {t.filters}
           {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+        </button>
+        <button
+          type="button"
+          className={`experience-chip is-staple staple-launch${consumer === 'compra-semana' ? ' is-on' : ''}`}
+          aria-pressed={consumer === 'compra-semana'}
+          onClick={() => onConsumer(consumer === 'compra-semana' ? 'todo' : 'compra-semana')}
+        >
+          <Icon icon={CONSUMER_ICONS['compra-semana']} size={14} />
+          {consumerLabel('compra-semana')}
         </button>
       </div>
       <div className="experience-scroll">

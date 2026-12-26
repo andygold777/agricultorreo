@@ -219,6 +219,7 @@ export type CommunityTab = 'pueblos' | 'album' | 'vivo'
 
 export type ConsumerChip =
   | 'todo'
+  | 'compra-semana'
   | 'animales'
   | 'cafe-cacao'
   | 'cosecha'

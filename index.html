@@ -9,12 +9,7 @@
       (function () {
         try {
           var stored = localStorage.getItem('agricultorreo-theme')
-          var theme =
-            stored === 'dark' || stored === 'light'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
+          var theme = stored === 'dark' || stored === 'light' ? stored : 'light'
           document.documentElement.dataset.theme = theme
           document.documentElement.style.colorScheme = theme
         } catch (error) {}

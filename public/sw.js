@@ -1,4 +1,4 @@
-const CACHE = 'agricultorreo-v7'
+const CACHE = 'agricultorreo-v9'
 
 function scoped(path) {
   return new URL(path, self.registration.scope).toString()

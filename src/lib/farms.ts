@@ -18,6 +18,7 @@ import type {
   UserOrigin,
 } from '../types'
 import { deriveActivities, farmMatchesExperience, isActivityId } from './activities'
+import { farmSellsWeeklyStaples } from './staples'
 import { cleanText } from './contact'
 import { farmHaystack, farmMatchesHarvest, farmMatchesProduct, farmMatchesTag } from './products'
 import { findPueblo } from './pueblos'
@@ -148,6 +149,7 @@ export function farmMatchesConsumer(farm: Farm, chip: ConsumerChip | null): bool
   if (chip === 'almuerzo') return farm.activities.includes('farm-lunch')
   if (chip === 'flores') return farm.activities.includes('flowers-gardens')
   if (chip === 'tours') return farm.activities.includes('walking-tour')
+  if (chip === 'compra-semana') return farmSellsWeeklyStaples(farm)
   return farm.activities.includes('farm-stand') || farm.category === 'comprar' || farm.category === 'ambos'
 }
 

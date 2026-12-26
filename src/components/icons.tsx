@@ -34,6 +34,7 @@ export const MODE_ICONS: Record<AppMode, LucideIcon> = {
 
 export const CONSUMER_ICONS: Record<ConsumerChip, LucideIcon> = {
   todo: Compass,
+  'compra-semana': ShoppingBag,
   animales: Beef,
   'cafe-cacao': Coffee,
   cosecha: Wheat,
@@ -52,19 +53,21 @@ export const PIN_ICONS: Record<FarmPinKind, LucideIcon> = {
 }
 
 export const SEASON_ICONS: Record<SeasonItemId, LucideIcon> = {
-  'cafe-altura': Coffee,
-  gandules: Leaf,
-  citricos: Sun,
-  calabaza: Wheat,
-  parcha: Flower2,
-  recao: Sprout,
+  'cafe-cordillera': Coffee,
+  'citricos-aguacate': Sun,
+  viandas: Wheat,
+  huevos: Leaf,
+  miel: Flower2,
+  queso: Sprout,
+  'vegetales-recao': Sprout,
 }
 
 export const WEEKEND_ICONS: Record<WeekendCollectionId, LucideIcon> = {
   cafe: Coffee,
   familia: Beef,
+  sanjuan: ShoppingBag,
   almuerzo: Utensils,
-  neverita: ShoppingBag,
+  oeste: Compass,
 }
 
 export const BADGE_ICONS = {

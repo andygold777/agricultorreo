@@ -29,7 +29,11 @@ import { assignFarmPhotos } from './lib/farmPhotos'
 import { farmMatchesSeason, type SeasonItemId } from './lib/season'
 import { useI18n } from './lib/i18n'
 import { useTheme } from './lib/theme'
-import { parseRouteParam, shareRouteUrl } from './lib/maps'
+import { parsePlanParam, parseRouteParam, sharePlanUrl, shareRouteUrl } from './lib/maps'
+import { collectionBySlug } from './lib/weekend'
+import { bumpRouteLog } from './lib/impact'
+import { shareOrCopy } from './lib/share'
+import { SeasonBanner } from './components/SeasonBanner'
 import {
   fetchCommunityEvents,
   fetchCommunityFarms,
@@ -123,9 +127,10 @@ const MODES: AppMode[] = ['explorar', 'planear', 'comunidad']
 export default function App() {
   const { lang, setLang, t } = useI18n()
   const { theme, toggleTheme } = useTheme()
-  const [mode, setMode] = useState<AppMode>(() =>
-    parseRouteParam(window.location.search).length > 0 ? 'planear' : 'explorar',
-  )
+  const [mode, setMode] = useState<AppMode>(() => {
+    const search = window.location.search
+    return parseRouteParam(search).length > 0 || Boolean(parsePlanParam(search)) ? 'planear' : 'explorar'
+  })
   const [planTab, setPlanTab] = useState<PlanTab>('chinchorreo')
   const [communityTab, setCommunityTab] = useState<CommunityTab>('pueblos')
   const [openNowOnly, setOpenNowOnly] = useState(false)
@@ -169,8 +174,16 @@ export default function App() {
   const [locationOpen, setLocationOpen] = useState(false)
   const [locationMessage, setLocationMessage] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [routeIds, setRouteIds] = useState<string[]>(() =>
-    parseRouteParam(window.location.search),
+  const [routeIds, setRouteIds] = useState<string[]>(() => {
+    const search = window.location.search
+    const sharedRoute = parseRouteParam(search)
+    if (sharedRoute.length > 0) return sharedRoute
+    const slug = parsePlanParam(search)
+    if (!slug) return []
+    return collectionBySlug(BASE_FARMS, slug)?.farms.map((farm) => farm.id) ?? []
+  })
+  const [activePlanSlug, setActivePlanSlug] = useState<string | null>(() =>
+    parsePlanParam(window.location.search),
   )
   const [startFromCurrentLocation, setStartFromCurrentLocation] = useState(true)
   const [mobileView, setMobileView] = useState<MobileView>('mapa')
@@ -396,9 +409,17 @@ export default function App() {
   }, [shoppingItems])
 
   useEffect(() => {
-    const next = shareRouteUrl(routeIds)
-    window.history.replaceState(null, '', next)
-  }, [routeIds])
+    if (activePlanSlug) {
+      const collection = collectionBySlug(allFarms, activePlanSlug)
+      const ids = collection?.farms.map((farm) => farm.id) ?? []
+      if (ids.length > 0 && ids.join(',') === routeIds.join(',')) {
+        window.history.replaceState(null, '', sharePlanUrl(activePlanSlug))
+        return
+      }
+      setActivePlanSlug(null)
+    }
+    window.history.replaceState(null, '', shareRouteUrl(routeIds))
+  }, [activePlanSlug, allFarms, routeIds])
 
   function toggleRoute(id: string) {
     setRouteIds((current) =>
@@ -425,14 +446,16 @@ export default function App() {
     setMobileView(detailReturnView)
   }
 
-  function applySuggested(ids: string[]) {
+  function applySuggested(ids: string[], slug?: string) {
     setRouteIds(ids)
+    setActivePlanSlug(slug ?? null)
     setSelectedId(null)
     setShareMessage('')
     setOptimizeNotice(null)
     setPlanTab('chinchorreo')
-    setMode('explorar')
+    setMode('planear')
     setMobileView('mapa')
+    if (ids.length > 0) bumpRouteLog()
   }
 
   function addRouteStop(id: string, insertIndex: number) {
@@ -531,12 +554,22 @@ export default function App() {
 
   async function shareRoute() {
     const url = shareRouteUrl(routeIds)
-    try {
-      await navigator.clipboard.writeText(url)
-      setShareMessage(t.shareOk)
-    } catch {
-      setShareMessage(url)
-    }
+    const text = t.shareRouteInvite(routeFarms.length)
+    const result = await shareOrCopy(url, text)
+    bumpRouteLog()
+    setShareMessage(result === 'copied' ? t.shareOk : result === 'shared' ? t.shareDone : `${text} ${url}`)
+  }
+
+  async function sharePlan(slug: string, farmIds: string[], title: string) {
+    const url = sharePlanUrl(slug)
+    const text = t.sharePlanInvite(title)
+    const result = await shareOrCopy(url, text)
+    setRouteIds(farmIds)
+    setActivePlanSlug(slug)
+    setPlanTab('chinchorreo')
+    setMode('planear')
+    bumpRouteLog()
+    setShareMessage(result === 'copied' ? t.sharePlanOk : result === 'shared' ? t.shareDone : `${text} ${url}`)
   }
 
   async function shareRouteStory() {
@@ -737,6 +770,7 @@ export default function App() {
           onConsumer={setConsumer}
           onToggleFilters={() => setFiltersOpen((value) => !value)}
         />
+        <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />
         {filtersActive && (
           <div className="active-filter-bar">
             <span>{t.showingFarms(filteredFarms.length, allFarms.length)}</span>
@@ -949,7 +983,6 @@ export default function App() {
               origin={origin}
               layoutKey={`${mobileView}-${filtersOpen ? 'filters' : 'map'}-${theme}-${mode}`}
               panelOpen={Boolean(selectedId)}
-              theme={theme}
               photos={catalogPhotos}
               pulseFarmIds={pulseFarmIds}
               farmerUpdates={farmerUpdates}
@@ -1020,11 +1053,15 @@ export default function App() {
               onToggleRoute={toggleRoute}
               onNeedGps={requestNearMe}
               onLoadRoute={applySuggested}
+              onSharePlan={(slug, farmIds, title) => {
+                void sharePlan(slug, farmIds, title)
+              }}
               onMove={(index, direction) => setRouteIds((current) => moveItem(current, index, direction))}
               onRemove={(id) => setRouteIds((current) => current.filter((item) => item !== id))}
               onOptimize={optimizeCurrentRoute}
               onClear={() => {
                 setRouteIds([])
+                setActivePlanSlug(null)
                 setShareMessage('')
                 setOptimizeNotice(null)
                 if (storyPreviewUrl) URL.revokeObjectURL(storyPreviewUrl)
@@ -1080,6 +1117,11 @@ export default function App() {
               onAddFarmTown={(name) => openAddFarm(name)}
               onPublishHarvest={handlePublishHarvest}
               onOpenFarmerPortal={() => setFarmerPortalId(allFarms[0]?.id ?? null)}
+              onSupportLocal={() => {
+                switchMode('explorar')
+                setConsumer('compra-semana')
+                setMobileView(window.innerWidth < 921 ? 'lista' : 'mapa')
+              }}
             />
           )}
         </main>

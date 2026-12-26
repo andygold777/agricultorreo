@@ -3,6 +3,7 @@ import { driveMinutesFromSanJuan, formatMiles, haversineMiles } from '../lib/geo
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { farmPinKind } from '../lib/farmPins'
 import { useI18n } from '../lib/i18n'
+import { farmSellsWeeklyStaples, farmStapleTags } from '../lib/staples'
 import { FarmPhoto } from './FarmPhoto'
 import { Heart, Icon, PIN_ICONS } from './icons'
 
@@ -33,7 +34,8 @@ export function FarmCard({
   onToggleRoute,
   onToggleFavorite,
 }: FarmCardProps) {
-  const { t, activityLabel } = useI18n()
+  const { t, lang, activityLabel } = useI18n()
+  const stapleTags = farmStapleTags(farm, lang)
   const distance = origin ? formatMiles(haversineMiles(origin, farm)) : null
   const drive = driveMinutesFromSanJuan(farm)
   const kind = farmPinKind(farm)
@@ -74,6 +76,14 @@ export function FarmCard({
         </p>
         <p className="farm-card-blurb">{farm.description}</p>
         <div className="tag-row">
+          {farmSellsWeeklyStaples(farm) && (
+            <span className="staple-chip">{t.directFarmer}</span>
+          )}
+          {stapleTags.map((tag) => (
+            <span key={tag} className="staple-tag">
+              {tag}
+            </span>
+          ))}
           {farm.activities.slice(0, 2).map((activity) => (
             <span key={activity} className="experience-pill">
               {activityLabel(activity)}

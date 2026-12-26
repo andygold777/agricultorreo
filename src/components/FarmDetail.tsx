@@ -8,6 +8,8 @@ import { useI18n } from '../lib/i18n'
 import { singleFarmDirectionsUrl, wazeDirectionsUrl } from '../lib/maps'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { formatVisitDate } from '../lib/passport'
+import { farmStory } from '../lib/farmStory'
+import { farmSellsWeeklyStaples, farmStapleTags } from '../lib/staples'
 import { FarmPhoto } from './FarmPhoto'
 import { Heart } from './icons'
 import { X } from 'lucide-react'
@@ -145,12 +147,27 @@ export function FarmDetail({
         </button>
       </div>
 
+      <section className="farm-story" aria-labelledby="farm-story-title">
+        <h3 id="farm-story-title">{t.farmStoryTitle}</h3>
+        <p>{farmStory(farm, lang)}</p>
+      </section>
+
       <FarmTodayCard farm={farm} liveStatus={farmerUpdate?.liveStatus} />
 
       {farmerUpdate && <FarmerUpdateCard update={farmerUpdate} />}
 
       <section className="detail-block do">
         <h3>{t.whatYouCanDoBuy}</h3>
+        {farmSellsWeeklyStaples(farm) && (
+          <div className="tag-row">
+            <span className="staple-chip">{t.directFarmer}</span>
+            {farmStapleTags(farm, lang).map((tag) => (
+              <span key={tag} className="staple-tag">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
         {farm.activities.length > 0 && (
           <div className="tag-row">
             {farm.activities.map((activity) => (

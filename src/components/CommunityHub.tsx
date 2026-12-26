@@ -9,6 +9,7 @@ import type {
 import { relativeVisitTime } from '../lib/communityCheckins'
 import { useI18n } from '../lib/i18n'
 import { FieldAlbum } from './FieldAlbum'
+import { ImpactLocalCard } from './ImpactLocalCard'
 import { LiveHarvestModal } from './LiveHarvestModal'
 import { PueblosView } from './PueblosView'
 
@@ -33,6 +34,7 @@ interface CommunityHubProps {
     whatsapp: string
   }) => Promise<void>
   onOpenFarmerPortal: () => void
+  onSupportLocal: () => void
 }
 
 export function CommunityHub({
@@ -49,6 +51,7 @@ export function CommunityHub({
   onAddFarmTown,
   onPublishHarvest,
   onOpenFarmerPortal,
+  onSupportLocal,
 }: CommunityHubProps) {
   const { lang, t } = useI18n()
   const tabs: { id: CommunityTab; label: string }[] = [
@@ -75,13 +78,16 @@ export function CommunityHub({
       </div>
 
       {tab === 'pueblos' && (
-        <PueblosView
-          farms={farms}
-          checkIns={checkIns}
-          onOpenFarm={onOpenFarm}
-          onSelectTown={onSelectTown}
-          onAddFarmTown={onAddFarmTown}
-        />
+        <>
+          <ImpactLocalCard farms={farms} checkIns={checkIns} onSupport={onSupportLocal} />
+          <PueblosView
+            farms={farms}
+            checkIns={checkIns}
+            onOpenFarm={onOpenFarm}
+            onSelectTown={onSelectTown}
+            onAddFarmTown={onAddFarmTown}
+          />
+        </>
       )}
 
       {tab === 'album' && (

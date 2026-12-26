@@ -12,9 +12,7 @@ import { driveMinutesBetween, driveMinutesFromSanJuan } from '../lib/geo'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { farmPinKind, FARM_PIN_COLORS } from '../lib/farmPins'
 import {
-  CARTO_ATTRIBUTION,
-  CARTO_DARK_MATTER,
-  CARTO_VOYAGER,
+  DAY_SKY,
   FARM_PITCH,
   FARM_ZOOM,
   FLY_MS,
@@ -22,10 +20,13 @@ import {
   islandCenter,
   islandPitch,
   islandZoom,
+  MAP_ATTRIBUTION,
+  mapStyleFor,
+  SATELLITE_STYLE,
   TERRARIUM_TILES,
+  type MapStyleId,
 } from '../lib/mapCamera'
 import { useI18n } from '../lib/i18n'
-import type { Theme } from '../lib/storage'
 import { fetchZoneWeather, type ZoneWeather } from '../lib/microclimate'
 import { fetchRainViewerFrames, formatRadarTime, type RainViewerFrame } from '../lib/rainviewer'
 import { latestFarmerUpdate } from '../lib/farmerUpdates'
@@ -43,7 +44,6 @@ interface FarmMapProps {
   origin: UserOrigin | null
   layoutKey: string
   panelOpen: boolean
-  theme: Theme
   photos: Map<string, FarmPhotoInfo>
   pulseFarmIds: string[]
   farmerUpdates: FarmerUpdate[]
@@ -64,7 +64,7 @@ function firstSymbolLayer(map: MapLibreMap): string | undefined {
   return map.getStyle().layers?.find((layer) => layer.type === 'symbol')?.id
 }
 
-function addTerrain(map: MapLibreMap, dark: boolean) {
+function addTerrain(map: MapLibreMap) {
   if (!map.getSource('pr-dem')) {
     map.addSource('pr-dem', {
       type: 'raster-dem',
@@ -90,37 +90,17 @@ function addTerrain(map: MapLibreMap, dark: boolean) {
         type: 'hillshade',
         source: 'pr-hillshade-dem',
         paint: {
-          'hillshade-exaggeration': dark ? 0.62 : 0.58,
-          'hillshade-shadow-color': dark ? '#050807' : '#8a7350',
-          'hillshade-highlight-color': dark ? '#3d4f44' : '#fff6e4',
-          'hillshade-accent-color': dark ? '#1b2822' : '#cbb892',
+          'hillshade-exaggeration': 0.22,
+          'hillshade-shadow-color': '#6f8f45',
+          'hillshade-highlight-color': '#f7ffe8',
+          'hillshade-accent-color': '#b7d27a',
         },
       },
       firstSymbolLayer(map),
     )
   }
   map.setTerrain({ source: 'pr-dem', exaggeration: 2.2 })
-  map.setSky(
-    dark
-      ? {
-          'sky-color': '#0a0f0d',
-          'horizon-color': '#131c18',
-          'fog-color': '#0d1411',
-          'sky-horizon-blend': 0.78,
-          'horizon-fog-blend': 0.62,
-          'fog-ground-blend': 0.42,
-          'atmosphere-blend': 0,
-        }
-      : {
-          'sky-color': '#dfe8ec',
-          'horizon-color': '#eef2f0',
-          'fog-color': '#e8eeea',
-          'sky-horizon-blend': 0.84,
-          'horizon-fog-blend': 0.7,
-          'fog-ground-blend': 0.46,
-          'atmosphere-blend': 0,
-        },
-  )
+  map.setSky({ ...DAY_SKY })
 }
 
 function setRouteLine(map: MapLibreMap, farms: Farm[]) {
@@ -232,10 +212,10 @@ function photoPinElement(
   return button
 }
 
-function clusterElement(count: number, dark: boolean): HTMLButtonElement {
+function clusterElement(count: number): HTMLButtonElement {
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = `photo-cluster${dark ? ' is-dark' : ''}`
+  button.className = 'photo-cluster'
   button.textContent = `+${count}`
   button.setAttribute('aria-label', `${count} fincas`)
   return button
@@ -258,7 +238,6 @@ export function FarmMap({
   origin,
   layoutKey,
   panelOpen,
-  theme,
   photos,
   pulseFarmIds,
   farmerUpdates,
@@ -277,13 +256,14 @@ export function FarmMap({
   const [previewId, setPreviewId] = useState<string | null>(null)
   const previewIdRef = useRef<string | null>(null)
   const [terrainOn, setTerrainOn] = useState(true)
+  const [mapStyle, setMapStyle] = useState<MapStyleId>('satellite')
+  const appliedStyleRef = useRef<MapStyleId>('satellite')
   const [radarOn, setRadarOn] = useState(false)
   const [radarFrames, setRadarFrames] = useState<RainViewerFrame[]>([])
   const [radarIndex, setRadarIndex] = useState(0)
   const [radarPlaying, setRadarPlaying] = useState(true)
   const [radarLabel, setRadarLabel] = useState('')
   const [zoneWeather, setZoneWeather] = useState<ZoneWeather[]>([])
-  const dark = theme === 'dark'
   const previewFarm = farms.find((farm) => farm.id === previewId) ?? null
   const routeFarms = useMemo(
     () =>
@@ -298,18 +278,19 @@ export function FarmMap({
     if (!node) return
     const map = new MapLibreMap({
       container: node,
-      style: dark ? CARTO_DARK_MATTER : CARTO_VOYAGER,
+      style: SATELLITE_STYLE,
       center: islandCenter(),
       zoom: islandZoom(),
       pitch: islandPitch(),
       bearing: ISLAND_BEARING,
       maxPitch: 72,
-      attributionControl: { compact: true, customAttribution: CARTO_ATTRIBUTION },
+      attributionControl: { compact: true, customAttribution: MAP_ATTRIBUTION },
       canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
     })
     mapRef.current = map
+    appliedStyleRef.current = 'satellite'
     const onReady = () => {
-      addTerrain(map, dark)
+      addTerrain(map)
       setReady(true)
       setViewTick((tick) => tick + 1)
     }
@@ -329,7 +310,25 @@ export function FarmMap({
       mapRef.current = null
       setReady(false)
     }
-  }, [dark])
+  }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    if (appliedStyleRef.current === mapStyle) return
+    appliedStyleRef.current = mapStyle
+    setReady(false)
+    map.setStyle(mapStyleFor(mapStyle))
+    const onStyle = () => {
+      addTerrain(map)
+      if (terrainOn) map.setTerrain({ source: 'pr-dem', exaggeration: 2.2 })
+      else map.setTerrain(null)
+      map.setSky({ ...DAY_SKY })
+      setReady(true)
+      setViewTick((tick) => tick + 1)
+    }
+    map.once('style.load', onStyle)
+  }, [mapStyle, ready, terrainOn])
 
   useEffect(() => {
     const map = mapRef.current
@@ -420,7 +419,7 @@ export function FarmMap({
 
     for (const item of items) {
       if (isCluster(item)) {
-        const element = clusterElement(item.farms.length, dark)
+        const element = clusterElement(item.farms.length)
         element.addEventListener('click', (event) => {
           event.stopPropagation()
           const lngs = item.farms.map((farm) => farm.lng)
@@ -528,7 +527,6 @@ export function FarmMap({
       addMarker(pendingPin.lng, pendingPin.lat, body)
     }
   }, [
-    dark,
     farms,
     onPreviewFarm,
     origin,
@@ -782,8 +780,26 @@ export function FarmMap({
   const previewUpdate = previewFarm ? latestFarmerUpdate(farmerUpdates, previewFarm.id) : null
 
   return (
-    <div className={`farm-map${pickingLocation ? ' is-picking' : ''}${dark ? ' is-dark' : ''}${radarOn ? ' is-radar' : ''}`}>
+    <div className={`farm-map${pickingLocation ? ' is-picking' : ''}${radarOn ? ' is-radar' : ''}${mapStyle === 'satellite' ? ' is-satellite' : ''}`}>
       <div ref={containerRef} className="farm-map-canvas" />
+      <div className="map-style-switch" role="group" aria-label={t.mapStyleLabel}>
+        <button
+          type="button"
+          className={mapStyle === 'satellite' ? 'is-on' : ''}
+          aria-pressed={mapStyle === 'satellite'}
+          onClick={() => setMapStyle('satellite')}
+        >
+          {t.mapSatellite}
+        </button>
+        <button
+          type="button"
+          className={mapStyle === 'relief' ? 'is-on' : ''}
+          aria-pressed={mapStyle === 'relief'}
+          onClick={() => setMapStyle('relief')}
+        >
+          {t.mapRelief}
+        </button>
+      </div>
       <div className="map-control-pill">
         <button type="button" onClick={() => zoomBy(1)} aria-label="+">
           +

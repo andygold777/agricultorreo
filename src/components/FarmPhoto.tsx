@@ -31,7 +31,7 @@ export function FarmPhoto({ farm, variant, photo }: FarmPhotoProps) {
           alt=""
           data-photo-id={resolved.photoId}
           data-photo-theme={resolved.theme}
-          loading="lazy"
+          loading={variant === 'weekend' ? 'eager' : 'lazy'}
           decoding="async"
           onLoad={(event) => {
             if (event.currentTarget.naturalWidth > 0) setStatus('ready')
