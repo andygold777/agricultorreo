@@ -9,12 +9,7 @@
       (function () {
         try {
           var stored = localStorage.getItem('agricultorreo-theme')
-          var theme =
-            stored === 'dark' || stored === 'light'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
+          var theme = stored === 'dark' || stored === 'light' ? stored : 'light'
           document.documentElement.dataset.theme = theme
           document.documentElement.style.colorScheme = theme
         } catch (error) {}
@@ -35,8 +30,8 @@
       rel="stylesheet"
     />
     <title>Agricultorreo · Mapa de fincas de Puerto Rico</title>
-    <script type="module" crossorigin src="/agricultorreo/assets/index-tMtei-PO.js"></script>
-    <link rel="stylesheet" crossorigin href="/agricultorreo/assets/index-CMSPoMos.css">
+    <script type="module" crossorigin src="/agricultorreo/assets/index-BfEblYdC.js"></script>
+    <link rel="stylesheet" crossorigin href="/agricultorreo/assets/index-xRiuLNY0.css">
   </head>
   <body>
     <div id="root"></div>
