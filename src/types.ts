@@ -84,7 +84,76 @@ export interface FarmerUpdate {
   activities: string[]
   notice?: string
   liveStatus: FarmerLiveStatus
+  surplusThisWeek?: boolean
+  surplusNote?: string
+  surplusPriceNote?: string
   createdAt: string
+}
+
+export type TrustKind = 'live' | 'verified' | 'confirm'
+
+export type LiveSignalStatus = 'live' | 'verified' | 'confirm'
+
+export interface SurplusAlert {
+  active: boolean
+  note: string
+  noteEn?: string
+  priceNote?: string
+}
+
+export interface LiveSignal {
+  status: LiveSignalStatus
+  lastVerifiedAt: string | null
+  sources: string[]
+  recentReviewSnippet?: string
+  surplusAlert?: SurplusAlert | null
+  weeklyHarvest?: string[]
+}
+
+export interface LiveSignalsFile {
+  updatedAt: string
+  signalsByFarmId: Record<string, LiveSignal>
+}
+
+export type PulseTag = 'open' | 'harvest' | 'ath' | 'closed' | 'low_car' | 'needs_4x4'
+
+export interface CommunityPulse {
+  id: string
+  placeId: string
+  placeType: 'farm' | 'market'
+  tags: PulseTag[]
+  createdAt: string
+}
+
+export interface MarketHours {
+  days: number[]
+  start: string
+  end: string
+}
+
+export interface FarmersMarket {
+  id: string
+  name: string
+  nameEn: string
+  municipality: string
+  region: FarmRegion
+  address: string
+  googleMapsQuery: string
+  lat: number
+  lng: number
+  scheduleEs: string
+  scheduleEn: string
+  hours: MarketHours[]
+  weeksOfMonth?: number[]
+  confirmHours?: boolean
+  products: string[]
+  productsEn: string[]
+  farmersNote: string
+  farmersNoteEn: string
+  phone?: string
+  website?: string
+  social?: string
+  source: string
 }
 
 export interface FieldAlbumItem {
@@ -220,6 +289,8 @@ export type CommunityTab = 'pueblos' | 'album' | 'vivo'
 export type ConsumerChip =
   | 'todo'
   | 'compra-semana'
+  | 'mercados-hoy'
+  | 'excedente'
   | 'animales'
   | 'cafe-cacao'
   | 'cosecha'

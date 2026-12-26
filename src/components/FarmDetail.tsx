@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { CommunityCheckIn, Farm, FarmerUpdate, PassportCheckIn, UserOrigin } from '../types'
+import type {
+  CommunityCheckIn,
+  CommunityPulse,
+  Farm,
+  FarmerUpdate,
+  LiveSignal,
+  PassportCheckIn,
+  PulseTag,
+  UserOrigin,
+} from '../types'
 import { fetchFarmCheckins } from '../lib/api'
 import { aggregateTags, mergeFarmCheckIns } from '../lib/communityCheckins'
-import { telHref, whatsappHref } from '../lib/contact'
+import { extractPhoneDigits, telHref } from '../lib/contact'
 import { driveMinutesBetween, driveMinutesFromSanJuan, haversineKm } from '../lib/geo'
 import { useI18n } from '../lib/i18n'
 import { singleFarmDirectionsUrl, wazeDirectionsUrl } from '../lib/maps'
@@ -10,6 +19,8 @@ import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { formatVisitDate } from '../lib/passport'
 import { farmStory } from '../lib/farmStory'
 import { farmSellsWeeklyStaples, farmStapleTags } from '../lib/staples'
+import { trustForPlace } from '../lib/liveSignals'
+import { farmSurplus } from '../lib/surplus'
 import { FarmPhoto } from './FarmPhoto'
 import { Heart } from './icons'
 import { X } from 'lucide-react'
@@ -18,7 +29,10 @@ import { CheckInSheet } from './CheckInSheet'
 import { FarmerUpdateCard } from './FarmerUpdateCard'
 import { FarmTodayCard } from './FarmTodayCard'
 import { PracticalBadges } from './PracticalBadges'
+import { PulseCard } from './PulseCard'
 import { RecentCheckins } from './RecentCheckins'
+import { ReserveSheet } from './ReserveSheet'
+import { TrustBadge } from './TrustBadge'
 
 interface FarmDetailProps {
   farm: Farm
@@ -31,12 +45,15 @@ interface FarmDetailProps {
   photo?: FarmPhotoInfo
   photos: Map<string, FarmPhotoInfo>
   farmerUpdate?: FarmerUpdate | null
+  liveSignal?: LiveSignal
+  pulses: CommunityPulse[]
   routeIds: string[]
   onClose: () => void
   onToggleRoute: () => void
   onToggleFavorite: () => void
   onReport: () => void
   onCheckIn: (draft: CheckInDraft) => Promise<void> | void
+  onPulse: (tags: PulseTag[]) => Promise<void>
   onOpenFarmerPortal: () => void
   onOpenFarm: (id: string) => void
   onAddNearby: (id: string) => void
@@ -53,24 +70,30 @@ export function FarmDetail({
   photo,
   photos,
   farmerUpdate,
+  liveSignal,
+  pulses,
   routeIds,
   onClose,
   onToggleRoute,
   onToggleFavorite,
   onReport,
   onCheckIn,
+  onPulse,
   onOpenFarmerPortal,
   onOpenFarm,
   onAddNearby,
 }: FarmDetailProps) {
   const { t, lang, activityLabel } = useI18n()
   const callHref = telHref(farm.phone)
-  const waHref = whatsappHref(farm.phone)
+  const phoneDigits = extractPhoneDigits(farm.phone)
   const webHref = farm.website || farm.social
+  const trust = trustForPlace(farm.id, liveSignal, pulses, farmerUpdate)
+  const surplus = farmSurplus(farm, farmerUpdate, liveSignal, lang)
   const drive = origin ? driveMinutesBetween(origin, farm) : driveMinutesFromSanJuan(farm)
   const driveLabel = origin ? t.fromYou(drive) : t.fromSanJuan(drive)
   const [community, setCommunity] = useState<CommunityCheckIn[]>(() => mergeFarmCheckIns(farm.id, null))
   const [checkInOpen, setCheckInOpen] = useState(false)
+  const [reserveOpen, setReserveOpen] = useState(false)
   const tagCounts = aggregateTags(community)
   const nearby = useMemo(() => {
     return allFarms
@@ -129,6 +152,10 @@ export function FarmDetail({
           <p className="farm-place">
             {farm.municipality} · {driveLabel}
           </p>
+          <div className="tag-row">
+            <TrustBadge view={trust} />
+            {surplus && <span className="surplus-badge">{t.surplusBadge}</span>}
+          </div>
         </div>
       </div>
 
@@ -142,10 +169,28 @@ export function FarmDetail({
         <button type="button" className={`btn ${inRoute ? 'btn-onroute' : 'btn-route'}`} onClick={onToggleRoute}>
           {inRoute ? t.inMyRoute : t.addToMyRoute}
         </button>
+        {phoneDigits ? (
+          <button type="button" className="btn btn-whatsapp" onClick={() => setReserveOpen(true)}>
+            {t.reserveCta}
+          </button>
+        ) : webHref ? (
+          <a className="btn btn-soft" href={webHref} target="_blank" rel="noreferrer">
+            {t.contactDirect}
+          </a>
+        ) : null}
         <button type="button" className="btn btn-maps checkin-launch" onClick={() => setCheckInOpen(true)}>
           {checkIn ? t.checkInAgain : t.checkInOpen}
         </button>
       </div>
+
+      {surplus && (
+        <p className="surplus-note">
+          {t.surplusNote(surplus.note)}
+          {surplus.priceNote ? ` ${surplus.priceNote}` : ''}
+        </p>
+      )}
+
+      <PulseCard placeId={farm.id} pulses={pulses} onConfirm={onPulse} />
 
       <section className="farm-story" aria-labelledby="farm-story-title">
         <h3 id="farm-story-title">{t.farmStoryTitle}</h3>
@@ -186,11 +231,6 @@ export function FarmDetail({
         {callHref && (
           <a className="btn btn-soft" href={callHref}>
             {t.call}
-          </a>
-        )}
-        {waHref && (
-          <a className="btn btn-whatsapp" href={waHref} target="_blank" rel="noreferrer">
-            {t.whatsapp}
           </a>
         )}
         {webHref && (
@@ -238,6 +278,8 @@ export function FarmDetail({
       <button type="button" className="text-link" onClick={onReport}>
         {t.report}
       </button>
+
+      {reserveOpen && <ReserveSheet farm={farm} onClose={() => setReserveOpen(false)} />}
 
       {checkInOpen && (
         <CheckInSheet

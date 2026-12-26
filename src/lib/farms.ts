@@ -150,6 +150,7 @@ export function farmMatchesConsumer(farm: Farm, chip: ConsumerChip | null): bool
   if (chip === 'flores') return farm.activities.includes('flowers-gardens')
   if (chip === 'tours') return farm.activities.includes('walking-tour')
   if (chip === 'compra-semana') return farmSellsWeeklyStaples(farm)
+  if (chip === 'mercados-hoy' || chip === 'excedente') return true
   return farm.activities.includes('farm-stand') || farm.category === 'comprar' || farm.category === 'ambos'
 }
 

@@ -68,6 +68,9 @@ export function normalizeFarmerUpdate(raw: Partial<FarmerUpdate> | null | undefi
     activities: Array.isArray(raw.activities) ? raw.activities.filter((item) => typeof item === 'string') : [],
     notice: raw.notice?.trim() || undefined,
     liveStatus,
+    surplusThisWeek: Boolean(raw.surplusThisWeek),
+    surplusNote: raw.surplusNote?.trim() || undefined,
+    surplusPriceNote: raw.surplusPriceNote?.trim() || undefined,
     createdAt: raw.createdAt || new Date().toISOString(),
   }
 }

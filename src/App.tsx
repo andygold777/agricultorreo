@@ -5,6 +5,9 @@ import { ExperienceBar } from './components/ExperienceBar'
 import { FarmCard } from './components/FarmCard'
 import { FarmDetail } from './components/FarmDetail'
 import { FarmMap } from './components/FarmMap'
+import { MarketCard } from './components/MarketCard'
+import { MarketDetail } from './components/MarketDetail'
+import { SurplusStrip } from './components/SurplusStrip'
 import { FarmerPortal } from './components/FarmerPortal'
 import { FiltersPanel } from './components/FiltersPanel'
 import { LocationModal } from './components/LocationModal'
@@ -13,11 +16,21 @@ import { ReportModal } from './components/ReportModal'
 import {
   BASE_FARMS,
   createCustomFarm,
-  farmsByIds,
   filterFarms,
   townOptions,
   type TownOption,
 } from './lib/farms'
+import {
+  FARMERS_MARKETS,
+  isMarketRouteStop,
+  marketAsRouteStop,
+  marketById,
+  marketRouteId,
+  parseMarketRouteId,
+} from './data/markets'
+import { farmHasSurplus, farmSurplus } from './lib/surplus'
+import { fetchLiveSignalsFile, trustForPlace } from './lib/liveSignals'
+import { livePulsePlaceIds, mergePulses, saveLocalPulse } from './lib/pulses'
 import {
   driveMinutesForMiles,
   formatMiles,
@@ -40,6 +53,7 @@ import {
   fetchCommunityStats,
   fetchFarmerUpdates,
   fetchHarvestUpdates,
+  fetchLiveStatus,
   fetchPulseFarmIds,
   pingApi,
   postCommunityEvent,
@@ -47,6 +61,7 @@ import {
   postFarmCheckin,
   postFarmerUpdate,
   postHarvestUpdate,
+  postPulse,
 } from './lib/api'
 import {
   latestFarmerUpdate,
@@ -88,6 +103,7 @@ import { loadLocalCheckIns, saveLocalCheckIn, SEED_CHECKINS } from './lib/commun
 import type {
   AppMode,
   CommunityCheckIn,
+  CommunityPulse,
   CommunityTab,
   PlanTab,
   CategoryFilter,
@@ -98,8 +114,10 @@ import type {
   FarmTagId,
   HarvestId,
   HarvestUpdate,
+  LiveSignalsFile,
   NewFarmInput,
   PassportCheckIn,
+  PulseTag,
   RadiusFilter,
   RegionFilter,
   ShoppingItem,
@@ -141,6 +159,9 @@ export default function App() {
   const [harvestUpdates, setHarvestUpdates] = useState<HarvestUpdate[]>(() => loadLocalHarvestUpdates())
   const [farmerUpdates, setFarmerUpdates] = useState<FarmerUpdate[]>(() => mergeFarmerUpdates(null))
   const [pulseFarmIds, setPulseFarmIds] = useState<string[]>(() => SEED_CHECKINS.map((item) => item.farmId))
+  const [pulses, setPulses] = useState<CommunityPulse[]>(() => mergePulses(null))
+  const [liveSignals, setLiveSignals] = useState<LiveSignalsFile | null>(null)
+  const [surplusStripOpen, setSurplusStripOpen] = useState(true)
   const [bestWeatherOnly, setBestWeatherOnly] = useState(false)
   const [zoneWeather, setZoneWeather] = useState<ZoneWeather[]>([])
   const [farmerPortalId, setFarmerPortalId] = useState<string | null>(
@@ -235,8 +256,16 @@ export default function App() {
           return farmOpenStatus(farm, new Date(), update?.liveStatus).kind !== 'closed'
         })
       : bySeason
-    if (!bestWeatherOnly) return openFiltered
-    const visitable = openFiltered
+    const surplusFiltered =
+      consumer === 'excedente'
+        ? openFiltered.filter((farm) =>
+            farmHasSurplus(farm, latestFarmerUpdate(farmerUpdates, farm.id), liveSignals?.signalsByFarmId[farm.id]),
+          )
+        : consumer === 'mercados-hoy'
+          ? []
+          : openFiltered
+    if (!bestWeatherOnly) return surplusFiltered
+    const visitable = surplusFiltered
     if (zoneWeather.length === 0) return visitable
     const scored = visitable
       .map((farm) => ({ farm, score: farmWeatherScore(farm, zoneWeather) }))
@@ -264,31 +293,62 @@ export default function App() {
     openNowOnly,
     farmerUpdates,
     zoneWeather,
+    liveSignals,
   ])
   const listPhotos = useMemo(() => assignFarmPhotos(filteredFarms), [filteredFarms])
   const catalogPhotos = useMemo(() => assignFarmPhotos(allFarms), [allFarms])
+  const selectedFarm = allFarms.find((farm) => farm.id === selectedId) ?? null
+  const selectedMarket = selectedId ? marketById(selectedId) ?? null : null
+  const routeFarms = useMemo(() => {
+    return routeIds
+      .map((id) => {
+        const marketId = parseMarketRouteId(id)
+        if (marketId) {
+          const market = marketById(marketId)
+          return market ? marketAsRouteStop(market) : null
+        }
+        return allFarms.find((farm) => farm.id === id) ?? null
+      })
+      .filter((farm): farm is Farm => Boolean(farm))
+  }, [allFarms, routeIds])
   const mapFarms = useMemo(() => {
     const visible = new Map(filteredFarms.map((farm) => [farm.id, farm]))
-    for (const id of routeIds) {
-      const farm = allFarms.find((item) => item.id === id)
-      if (farm) visible.set(farm.id, farm)
-    }
+    for (const stop of routeFarms) visible.set(stop.id, stop)
     if (selectedId) {
       const farm = allFarms.find((item) => item.id === selectedId)
       if (farm) visible.set(farm.id, farm)
     }
     return [...visible.values()]
-  }, [allFarms, filteredFarms, routeIds, selectedId])
-
-  const selectedFarm = allFarms.find((farm) => farm.id === selectedId) ?? null
-  const routeFarms = useMemo(() => farmsByIds(allFarms, routeIds), [allFarms, routeIds])
+  }, [allFarms, filteredFarms, routeFarms, selectedId])
+  const shoppingFarms = useMemo(() => routeFarms.filter((farm) => !isMarketRouteStop(farm.id)), [routeFarms])
   const shoppingItems = useMemo(() => {
-    const suggestions = suggestedShoppingItems(routeFarms).map((item) => ({
+    const suggestions = suggestedShoppingItems(shoppingFarms).map((item) => ({
       ...item,
       checked: checkedShoppingIds.includes(item.id),
     }))
     return [...suggestions, ...customShoppingItems]
-  }, [routeFarms, checkedShoppingIds, customShoppingItems])
+  }, [shoppingFarms, checkedShoppingIds, customShoppingItems])
+  const visibleMarkets = useMemo(() => {
+    const needle = fold(query)
+    return FARMERS_MARKETS.filter((market) => {
+      if (region !== 'toda' && market.region !== region) return false
+      if (townFilter && fold(market.municipality) !== fold(townFilter)) return false
+      if (!needle) return true
+      const haystack = fold(
+        [market.name, market.nameEn, market.municipality, market.products.join(' '), market.productsEn.join(' ')].join(' '),
+      )
+      return haystack.includes(needle)
+    })
+  }, [query, region, townFilter])
+  const showMarketsOnMap = consumer === 'todo' || consumer === 'mercados-hoy'
+  const surplusFarms = useMemo(
+    () =>
+      allFarms.filter((farm) =>
+        farmHasSurplus(farm, latestFarmerUpdate(farmerUpdates, farm.id), liveSignals?.signalsByFarmId[farm.id]),
+      ),
+    [allFarms, farmerUpdates, liveSignals],
+  )
+  const livePulseIds = useMemo(() => livePulsePlaceIds(pulses), [pulses])
 
   const activeFilterCount = [
     category !== 'todas',
@@ -375,7 +435,24 @@ export default function App() {
       if (remoteFarmer) setFarmerUpdates(mergeFarmerUpdates(remoteFarmer))
       if (pulse) setPulseFarmIds((current) => [...new Set([...current, ...pulse])])
     }
+    async function hydrateLive() {
+      const file = await fetchLiveSignalsFile()
+      if (!cancelled && file) setLiveSignals(file)
+      const live = await fetchLiveStatus()
+      if (cancelled) return
+      if (live) {
+        setLiveSignals({
+          updatedAt: live.updatedAt,
+          signalsByFarmId: { ...(file?.signalsByFarmId ?? {}), ...live.signalsByFarmId },
+        })
+        setPulses(mergePulses(live.pulses))
+        if (live.farmerUpdates.length > 0) setFarmerUpdates(mergeFarmerUpdates(live.farmerUpdates))
+      } else {
+        setPulses(mergePulses(null))
+      }
+    }
     void hydrate()
+    void hydrateLive()
     return () => {
       cancelled = true
     }
@@ -422,8 +499,9 @@ export default function App() {
   }, [activePlanSlug, allFarms, routeIds])
 
   function toggleRoute(id: string) {
+    const routeId = marketById(id) ? marketRouteId(id) : id
     setRouteIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+      current.includes(routeId) ? current.filter((item) => item !== routeId) : [...current, routeId],
     )
     setShareMessage('')
   }
@@ -435,8 +513,9 @@ export default function App() {
   }
 
   function openFarm(id: string) {
+    const marketId = parseMarketRouteId(id) ?? (marketById(id) ? id : null)
     setDetailReturnView(mobileView)
-    setSelectedId(id)
+    setSelectedId(marketId ?? id)
     setMode('explorar')
     setMobileView('mapa')
   }
@@ -655,6 +734,22 @@ export default function App() {
     setVisitCounts((current) => ({ ...current, [farm.id]: feed.visits }))
   }
 
+  async function handlePulse(placeId: string, placeType: 'farm' | 'market', tags: PulseTag[]) {
+    const localPulse: CommunityPulse = {
+      id: `local-pulse-${Date.now()}`,
+      placeId,
+      placeType,
+      tags,
+      createdAt: new Date().toISOString(),
+    }
+    saveLocalPulse(localPulse)
+    setPulses((current) => mergePulses([localPulse, ...current]))
+    const saved = await postPulse({ placeId, placeType, tags })
+    if (!saved) return
+    setApiOnline(true)
+    setPulses((current) => mergePulses([saved, ...current]))
+  }
+
   async function handleFarmerUpdate(input: Omit<FarmerUpdate, 'id' | 'createdAt'>) {
     const localUpdate: FarmerUpdate = {
       id: `local-farmer-${Date.now()}`,
@@ -773,7 +868,11 @@ export default function App() {
         <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />
         {filtersActive && (
           <div className="active-filter-bar">
-            <span>{t.showingFarms(filteredFarms.length, allFarms.length)}</span>
+            <span>
+              {consumer === 'mercados-hoy'
+                ? t.showingMarkets(visibleMarkets.length, FARMERS_MARKETS.length)
+                : t.showingFarms(filteredFarms.length, allFarms.length)}
+            </span>
             <button type="button" className="text-link" onClick={clearFilters}>
               {t.clearNow}
             </button>
@@ -889,7 +988,7 @@ export default function App() {
         </header>
       </div>
 
-      {mode === 'explorar' && !selectedFarm && (
+      {mode === 'explorar' && !selectedFarm && !selectedMarket && (
         <div className="mobile-switch" role="tablist" aria-label={t.map}>
           <button
             type="button"
@@ -931,11 +1030,40 @@ export default function App() {
               </button>
             )}
             <div className="list-controls">
-              {renderSearch()}
-              {renderExploreFilters()}
+            {renderSearch()}
+            {renderExploreFilters()}
+            {surplusStripOpen && consumer !== 'mercados-hoy' && (
+              <SurplusStrip
+                farms={surplusFarms}
+                noteFor={(farm) =>
+                  farmSurplus(
+                    farm,
+                    latestFarmerUpdate(farmerUpdates, farm.id),
+                    liveSignals?.signalsByFarmId[farm.id],
+                    lang,
+                  )?.note ?? ''
+                }
+                onOpen={openFarm}
+                onDismiss={() => setSurplusStripOpen(false)}
+              />
+            )}
             </div>
             <div className="farm-list">
-              {filteredFarms.length === 0 ? (
+              {consumer === 'mercados-hoy' ? (
+                visibleMarkets.length === 0 ? (
+                  <p className="empty-list">{t.emptyMarkets}</p>
+                ) : (
+                  visibleMarkets.map((market) => (
+                    <MarketCard
+                      key={market.id}
+                      market={market}
+                      inRoute={routeIds.includes(marketRouteId(market.id))}
+                      onOpen={() => openFarm(market.id)}
+                      onToggleRoute={() => toggleRoute(market.id)}
+                    />
+                  ))
+                )
+              ) : filteredFarms.length === 0 ? (
                 <p className="empty-list">{favoritesOnly ? t.emptyFavorites : t.emptyFilters}</p>
               ) : (
                 filteredFarms.map((farm) => (
@@ -949,6 +1077,20 @@ export default function App() {
                     visitCount={visitCounts[farm.id] ?? 0}
                     origin={origin}
                     photo={listPhotos.get(farm.id)}
+                    trust={trustForPlace(
+                      farm.id,
+                      liveSignals?.signalsByFarmId[farm.id],
+                      pulses,
+                      latestFarmerUpdate(farmerUpdates, farm.id),
+                    )}
+                    surplusNote={
+                      farmSurplus(
+                        farm,
+                        latestFarmerUpdate(farmerUpdates, farm.id),
+                        liveSignals?.signalsByFarmId[farm.id],
+                        lang,
+                      )?.note
+                    }
                     onOpen={() => openFarm(farm.id)}
                     onToggleRoute={() => toggleRoute(farm.id)}
                     onToggleFavorite={() => toggleFavorite(farm.id)}
@@ -973,19 +1115,40 @@ export default function App() {
             <div className="floating-map-controls">
               {renderSearch()}
               {renderExploreFilters()}
+              {surplusStripOpen && consumer !== 'mercados-hoy' && (
+                <SurplusStrip
+                  farms={surplusFarms}
+                  noteFor={(farm) =>
+                    farmSurplus(
+                      farm,
+                      latestFarmerUpdate(farmerUpdates, farm.id),
+                      liveSignals?.signalsByFarmId[farm.id],
+                      lang,
+                    )?.note ?? ''
+                  }
+                  onOpen={openFarm}
+                  onDismiss={() => setSurplusStripOpen(false)}
+                />
+              )}
             </div>
             <FarmMap
-              farms={mapFarms}
+              farms={
+                consumer === 'mercados-hoy'
+                  ? mapFarms.filter((farm) => routeIds.includes(farm.id) || farm.id === selectedId)
+                  : mapFarms
+              }
               selectedId={selectedId}
               routeIds={routeIds}
               pickingLocation={pickingLocation}
               pendingPin={pendingPin}
               origin={origin}
-              layoutKey={`${mobileView}-${filtersOpen ? 'filters' : 'map'}-${theme}-${mode}`}
+              layoutKey={`${mobileView}-${filtersOpen ? 'filters' : 'map'}-${theme}-${mode}-${consumer}`}
               panelOpen={Boolean(selectedId)}
               photos={catalogPhotos}
               pulseFarmIds={pulseFarmIds}
+              livePulseIds={livePulseIds}
               farmerUpdates={farmerUpdates}
+              markets={showMarketsOnMap ? visibleMarkets : selectedMarket ? [selectedMarket] : []}
               onSelectFarm={openFarm}
               onToggleRoute={toggleRoute}
               onPickLocation={(lat, lng) => {
@@ -1127,6 +1290,19 @@ export default function App() {
         </main>
       )}
 
+      {selectedMarket && (
+        <MarketDetail
+          key={selectedMarket.id}
+          market={selectedMarket}
+          inRoute={routeIds.includes(marketRouteId(selectedMarket.id))}
+          origin={origin}
+          pulses={pulses}
+          onClose={closeFarm}
+          onToggleRoute={() => toggleRoute(selectedMarket.id)}
+          onPulse={(tags) => handlePulse(selectedMarket.id, 'market', tags)}
+        />
+      )}
+
       {selectedFarm && (
         <FarmDetail
           key={selectedFarm.id}
@@ -1140,12 +1316,15 @@ export default function App() {
           photo={catalogPhotos.get(selectedFarm.id)}
           photos={catalogPhotos}
           farmerUpdate={latestFarmerUpdate(farmerUpdates, selectedFarm.id)}
+          liveSignal={liveSignals?.signalsByFarmId[selectedFarm.id]}
+          pulses={pulses}
           routeIds={routeIds}
           onClose={closeFarm}
           onToggleRoute={() => toggleRoute(selectedFarm.id)}
           onToggleFavorite={() => toggleFavorite(selectedFarm.id)}
           onReport={() => setReportFarm(selectedFarm)}
           onCheckIn={(draft) => handleCheckIn(selectedFarm, draft)}
+          onPulse={(tags) => handlePulse(selectedFarm.id, 'farm', tags)}
           onOpenFarmerPortal={() => setFarmerPortalId(selectedFarm.id)}
           onOpenFarm={openFarm}
           onAddNearby={(id) => {

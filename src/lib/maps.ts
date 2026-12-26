@@ -7,7 +7,7 @@ function mapsUrl(params: Record<string, string>): string {
   return `${MAPS_DIR}?${search.toString()}`
 }
 
-export function singleFarmDirectionsUrl(farm: Farm): string {
+export function singleFarmDirectionsUrl(farm: Pick<Farm, 'googleMapsQuery'>): string {
   return mapsUrl({ destination: farm.googleMapsQuery })
 }
 

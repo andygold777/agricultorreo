@@ -31,6 +31,9 @@ export function FarmerPortal({
   const [activities, setActivities] = useState<string[]>(existing?.activities ?? [])
   const [notice, setNotice] = useState(existing?.notice ?? '')
   const [liveStatus, setLiveStatus] = useState<FarmerLiveStatus>(existing?.liveStatus ?? 'normal')
+  const [surplusThisWeek, setSurplusThisWeek] = useState(Boolean(existing?.surplusThisWeek))
+  const [surplusNote, setSurplusNote] = useState(existing?.surplusNote ?? '')
+  const [surplusPriceNote, setSurplusPriceNote] = useState(existing?.surplusPriceNote ?? '')
   const [saving, setSaving] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -64,6 +67,9 @@ export function FarmerPortal({
         activities,
         notice,
         liveStatus,
+        surplusThisWeek,
+        surplusNote,
+        surplusPriceNote,
       })
       onClose()
     } finally {
@@ -159,6 +165,35 @@ export function FarmerPortal({
             </button>
           ))}
         </div>
+
+        <label className="start-toggle">
+          <input
+            type="checkbox"
+            checked={surplusThisWeek}
+            onChange={(event) => setSurplusThisWeek(event.target.checked)}
+          />
+          <span>{t.farmerSurplus}</span>
+        </label>
+        {surplusThisWeek && (
+          <>
+            <label>
+              {t.farmerSurplusNote}
+              <input
+                value={surplusNote}
+                onChange={(event) => setSurplusNote(event.target.value)}
+                placeholder={t.farmerSurplusNotePlaceholder}
+              />
+            </label>
+            <label>
+              {t.farmerSurplusPrice}
+              <input
+                value={surplusPriceNote}
+                onChange={(event) => setSurplusPriceNote(event.target.value)}
+                placeholder={t.farmerSurplusPricePlaceholder}
+              />
+            </label>
+          </>
+        )}
 
         <button type="button" className="btn btn-soft btn-block" onClick={() => void copyLink()}>
           {copied ? t.farmerCopied : t.farmerCopyLink}

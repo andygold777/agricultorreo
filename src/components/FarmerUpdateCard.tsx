@@ -92,6 +92,12 @@ export function FarmerUpdateCard({ update }: { update: FarmerUpdate }) {
         </div>
       )}
       {update.notice && <em>{update.notice}</em>}
+      {update.surplusThisWeek && (
+        <p>
+          {update.surplusNote || ''}
+          {update.surplusPriceNote ? ` · ${update.surplusPriceNote}` : ''}
+        </p>
+      )}
       {update.photoDataUrl && <img src={update.photoDataUrl} alt="" />}
     </section>
   )

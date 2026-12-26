@@ -795,6 +795,243 @@
   white-space: nowrap;
 }
 
+.experience-chip.is-market.is-on,
+.market-pin.is-selected .market-pin-badge {
+  background: #c46a3a;
+  color: #fffaf4;
+  border-color: #c46a3a;
+}
+
+.experience-chip.is-surplus.is-on {
+  background: #b8862f;
+  color: #fffaf4;
+  border-color: #b8862f;
+}
+
+.trust-badge,
+.surplus-badge,
+.market-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.trust-badge.is-live {
+  background: #1f8a4c;
+  color: #f4fff8;
+}
+
+.trust-badge.is-verified {
+  background: color-mix(in srgb, #d9a441 28%, #2f5d3a);
+  color: #fff8e8;
+}
+
+.trust-badge.is-confirm {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.surplus-badge {
+  background: color-mix(in srgb, #c46a3a 18%, #f4efe6);
+  color: #8a3f1d;
+  border: 1px solid color-mix(in srgb, #c46a3a 40%, transparent);
+}
+
+.surplus-note {
+  margin: 8px 0 0;
+  color: #8a3f1d;
+  font-weight: 700;
+}
+
+.surplus-strip {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+
+.surplus-strip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.surplus-chip {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, #c46a3a 35%, var(--line));
+  background: color-mix(in srgb, #c46a3a 10%, var(--header));
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 8px 10px;
+  min-width: 148px;
+}
+
+.surplus-chip span {
+  font-size: 0.72rem;
+  color: #8a3f1d;
+}
+
+.pulse-card {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.pulse-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.market-pin {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.market-pin-badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #c46a3a;
+  color: #fffaf4;
+  border: 2.5px solid #f4efe6;
+  box-shadow: 0 8px 18px rgba(8, 12, 10, 0.35);
+}
+
+.market-pin:hover .photo-pin-label,
+.market-pin.is-selected .photo-pin-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.market-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px 8px;
+}
+
+.market-hero-badge {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #c46a3a;
+  color: #fffaf4;
+}
+
+.market-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: #8a3f1d;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.market-status.is-open {
+  background: #1f8a4c;
+  color: #f4fff8;
+}
+
+.market-status.is-weekend {
+  background: color-mix(in srgb, #d9a441 30%, #fff);
+  color: #6a4b12;
+}
+
+.market-status.is-confirm,
+.market-status.is-later {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.photo-pin.has-live-pulse::after,
+.market-pin.has-live-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(31, 138, 76, 0.95);
+  animation: pulse-live 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-live {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+
+.reserve-sheet {
+  display: grid;
+  gap: 10px;
+}
+
+.reserve-sheet label {
+  display: grid;
+  gap: 4px;
+  font-weight: 800;
+}
+
+@media (max-width: 920px) {
+  .app-shell.mode-explorar .floating-map-controls .experience-tools {
+    flex-wrap: wrap;
+  }
+
+  .app-shell.mode-explorar .floating-map-controls .staple-launch {
+    flex: 1 1 calc(50% - 8px);
+    min-height: 34px;
+    padding-inline: 10px;
+  }
+
+  .app-shell.mode-explorar .floating-map-controls .season-banner {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .modal-backdrop:has(.reserve-sheet) {
+    align-items: end;
+    padding: 0;
+  }
+
+  .reserve-sheet {
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 88vh;
+  }
+
+  .floating-map-controls .surplus-strip {
+    display: none;
+  }
+}
+
 .app-shell.mode-explorar .sidebar .experience-scroll,
 .app-shell.mode-explorar .floating-map-controls .experience-scroll {
   flex: 1 1 auto;

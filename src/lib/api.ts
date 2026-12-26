@@ -1,12 +1,17 @@
 import type {
   CommunityCheckIn,
   CommunityEvent,
+  CommunityPulse,
   CommunityStats,
   Farm,
   FarmerUpdate,
   HarvestUpdate,
+  LiveSignal,
   PracticalTagId,
+  PulseTag,
 } from '../types'
+import { canReachLiveApi, liveApiUrl } from './liveSignals'
+import { normalizePulse } from './pulses'
 import { normalizeFarmerUpdate } from './farmerUpdates'
 import { normalizeCheckIn } from './communityCheckins'
 import { normalizeFarm } from './farms'
@@ -34,12 +39,12 @@ async function waitForStaticWorker() {
 }
 
 async function request<T>(path: string, init?: RequestInit, timeoutMs = TIMEOUT_MS): Promise<T | null> {
-  if (isStaticHost()) return null
+  if (!canReachLiveApi()) return null
   await waitForStaticWorker()
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(path, {
+    const response = await fetch(liveApiUrl(path), {
       ...init,
       signal: controller.signal,
       headers: {
@@ -60,7 +65,7 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = TIMEOUT_
 }
 
 export async function pingApi(): Promise<boolean> {
-  if (isStaticHost()) return false
+  if (!canReachLiveApi()) return false
   const payload = await request<{ ok?: boolean; offline?: boolean }>('/api/health')
   return Boolean(payload?.ok) && !payload?.offline
 }
@@ -171,6 +176,8 @@ export async function postFarmerUpdate(
   farmId: string,
   body: Omit<FarmerUpdate, 'id' | 'createdAt' | 'farmId'>,
 ): Promise<FarmerUpdate | null> {
+  const direct = await postFarmerUpdateDirect({ farmId, ...body })
+  if (direct) return direct
   const payload = await request<{ update?: FarmerUpdate }>(
     `/api/farms/${encodeURIComponent(farmId)}/farmer-update`,
     {
@@ -212,4 +219,48 @@ export async function postCommunityEvent(
     body: JSON.stringify(event),
   })
   return payload?.event ?? null
+}
+
+export interface LiveStatusPayload {
+  updatedAt: string
+  signalsByFarmId: Record<string, LiveSignal>
+  pulses: CommunityPulse[]
+  farmerUpdates: FarmerUpdate[]
+}
+
+export async function fetchLiveStatus(): Promise<LiveStatusPayload | null> {
+  const payload = await request<LiveStatusPayload>('/api/live-status')
+  if (!payload || typeof payload.signalsByFarmId !== 'object' || payload.signalsByFarmId == null) return null
+  return {
+    updatedAt: payload.updatedAt || new Date().toISOString(),
+    signalsByFarmId: payload.signalsByFarmId,
+    pulses: Array.isArray(payload.pulses)
+      ? payload.pulses.map(normalizePulse).filter((item): item is CommunityPulse => Boolean(item))
+      : [],
+    farmerUpdates: Array.isArray(payload.farmerUpdates)
+      ? payload.farmerUpdates.map(normalizeFarmerUpdate).filter((item): item is FarmerUpdate => Boolean(item))
+      : [],
+  }
+}
+
+export async function postPulse(body: {
+  placeId: string
+  placeType: 'farm' | 'market'
+  tags: PulseTag[]
+}): Promise<CommunityPulse | null> {
+  const payload = await request<{ pulse?: CommunityPulse }>('/api/pulse', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+  return payload?.pulse ? normalizePulse(payload.pulse) : null
+}
+
+export async function postFarmerUpdateDirect(
+  body: Omit<FarmerUpdate, 'id' | 'createdAt'>,
+): Promise<FarmerUpdate | null> {
+  const payload = await request<{ update?: FarmerUpdate }>('/api/farmer-update', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+  return payload?.update ? normalizeFarmerUpdate(payload.update) : null
 }

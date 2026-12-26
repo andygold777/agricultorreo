@@ -3,9 +3,11 @@ import { driveMinutesFromSanJuan, formatMiles, haversineMiles } from '../lib/geo
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { farmPinKind } from '../lib/farmPins'
 import { useI18n } from '../lib/i18n'
+import type { TrustView } from '../lib/liveSignals'
 import { farmSellsWeeklyStaples, farmStapleTags } from '../lib/staples'
 import { FarmPhoto } from './FarmPhoto'
 import { Heart, Icon, PIN_ICONS } from './icons'
+import { TrustBadge } from './TrustBadge'
 
 interface FarmCardProps {
   farm: Farm
@@ -16,6 +18,8 @@ interface FarmCardProps {
   visitCount: number
   origin: UserOrigin | null
   photo?: FarmPhotoInfo
+  trust?: TrustView
+  surplusNote?: string
   onOpen: () => void
   onToggleRoute: () => void
   onToggleFavorite: () => void
@@ -30,6 +34,8 @@ export function FarmCard({
   visitCount,
   origin,
   photo,
+  trust,
+  surplusNote,
   onOpen,
   onToggleRoute,
   onToggleFavorite,
@@ -76,6 +82,8 @@ export function FarmCard({
         </p>
         <p className="farm-card-blurb">{farm.description}</p>
         <div className="tag-row">
+          {trust && <TrustBadge view={trust} />}
+          {surplusNote && <span className="surplus-badge">{t.surplusBadge}</span>}
           {farmSellsWeeklyStaples(farm) && (
             <span className="staple-chip">{t.directFarmer}</span>
           )}

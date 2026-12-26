@@ -17,6 +17,8 @@ function emptyStore() {
     ),
     checkinRecords: [...SEED_CHECKINS],
     farmerUpdates: [...SEED_FARMER_UPDATES],
+    pulses: [],
+    liveSignals: { updatedAt: null, signalsByFarmId: {} },
   }
 }
 
@@ -41,6 +43,11 @@ export function loadStore() {
         Array.isArray(parsed.farmerUpdates) && parsed.farmerUpdates.length > 0
           ? parsed.farmerUpdates
           : [...SEED_FARMER_UPDATES],
+      pulses: Array.isArray(parsed.pulses) ? parsed.pulses : [],
+      liveSignals:
+        parsed.liveSignals && typeof parsed.liveSignals === 'object'
+          ? parsed.liveSignals
+          : { updatedAt: null, signalsByFarmId: {} },
     }
   } catch {
     const store = emptyStore()

@@ -50,6 +50,24 @@ export function ExperienceBar({
           <Icon icon={CONSUMER_ICONS['compra-semana']} size={14} />
           {consumerLabel('compra-semana')}
         </button>
+        <button
+          type="button"
+          className={`experience-chip is-market staple-launch${consumer === 'mercados-hoy' ? ' is-on' : ''}`}
+          aria-pressed={consumer === 'mercados-hoy'}
+          onClick={() => onConsumer(consumer === 'mercados-hoy' ? 'todo' : 'mercados-hoy')}
+        >
+          <Icon icon={CONSUMER_ICONS['mercados-hoy']} size={14} />
+          {consumerLabel('mercados-hoy')}
+        </button>
+        <button
+          type="button"
+          className={`experience-chip is-surplus staple-launch${consumer === 'excedente' ? ' is-on' : ''}`}
+          aria-pressed={consumer === 'excedente'}
+          onClick={() => onConsumer(consumer === 'excedente' ? 'todo' : 'excedente')}
+        >
+          <Icon icon={CONSUMER_ICONS.excedente} size={14} />
+          {consumerLabel('excedente')}
+        </button>
       </div>
       <div className="experience-scroll">
         {CONSUMER_CHIPS.map((chip) => {

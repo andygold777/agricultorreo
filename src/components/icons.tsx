@@ -13,12 +13,13 @@ import {
   PanelLeftOpen,
   Route,
   ShoppingBag,
+  ShoppingBasket,
   SlidersHorizontal,
   Sprout,
+  Wheat,
   Sun,
   Moon,
   Utensils,
-  Wheat,
 } from 'lucide-react'
 import type { ConsumerChip } from '../types'
 import type { FarmPinKind } from '../lib/farmPins'
@@ -35,6 +36,8 @@ export const MODE_ICONS: Record<AppMode, LucideIcon> = {
 export const CONSUMER_ICONS: Record<ConsumerChip, LucideIcon> = {
   todo: Compass,
   'compra-semana': ShoppingBag,
+  'mercados-hoy': ShoppingBasket,
+  excedente: Wheat,
   animales: Beef,
   'cafe-cacao': Coffee,
   cosecha: Wheat,

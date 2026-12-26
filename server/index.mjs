@@ -28,7 +28,7 @@ app.use(express.json({ limit: '10mb' }))
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sync-Key')
   if (req.method === 'OPTIONS') {
     res.sendStatus(204)
     return
@@ -263,13 +263,7 @@ app.get('/api/farmer-updates', (_req, res) => {
   res.json({ updates })
 })
 
-app.post('/api/farms/:id/farmer-update', (req, res) => {
-  const id = clean(req.params.id, 80)
-  if (!id) {
-    res.status(400).json({ error: 'farm id is required' })
-    return
-  }
-  const body = req.body ?? {}
+function saveFarmerUpdate(id, body, res) {
   const photo = String(body.photoDataUrl ?? '')
   if (photo && !(photo.startsWith('data:image/') || photo.startsWith('https://'))) {
     res.status(400).json({ error: 'photoDataUrl must be an image data URL or https URL' })
@@ -289,12 +283,118 @@ app.post('/api/farms/:id/farmer-update', (req, res) => {
       : [],
     notice: clean(body.notice, 180),
     liveStatus,
+    surplusThisWeek: Boolean(body.surplusThisWeek),
+    surplusNote: clean(body.surplusNote, 140),
+    surplusPriceNote: clean(body.surplusPriceNote, 80),
     createdAt: new Date().toISOString(),
   }
   const store = loadStore()
   store.farmerUpdates = [update, ...(store.farmerUpdates ?? []).filter((item) => item.farmId !== id)]
   saveStore(store)
   res.status(201).json({ update, updates: store.farmerUpdates })
+}
+
+app.post('/api/farms/:id/farmer-update', (req, res) => {
+  const id = clean(req.params.id, 80)
+  if (!id) {
+    res.status(400).json({ error: 'farm id is required' })
+    return
+  }
+  saveFarmerUpdate(id, req.body ?? {}, res)
+})
+
+const PULSE_TAGS = ['open', 'harvest', 'ath', 'closed', 'low_car', 'needs_4x4']
+
+function readSeedSignals() {
+  try {
+    return JSON.parse(readFileSync(join(ROOT, 'public/data/live-signals.json'), 'utf8'))
+  } catch {
+    return { updatedAt: new Date().toISOString(), signalsByFarmId: {} }
+  }
+}
+
+function liveStatusPayload(store) {
+  const seed = readSeedSignals()
+  const stored = store.liveSignals?.signalsByFarmId && typeof store.liveSignals.signalsByFarmId === 'object'
+    ? store.liveSignals.signalsByFarmId
+    : {}
+  return {
+    updatedAt: store.liveSignals?.updatedAt || seed.updatedAt || new Date().toISOString(),
+    signalsByFarmId: { ...(seed.signalsByFarmId ?? {}), ...stored },
+    pulses: [...(store.pulses ?? [])].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
+    farmerUpdates: [...(store.farmerUpdates ?? [])].sort((a, b) =>
+      String(b.createdAt).localeCompare(String(a.createdAt)),
+    ),
+    surplusAlerts: (store.farmerUpdates ?? [])
+      .filter((item) => item?.surplusThisWeek)
+      .map((item) => ({
+        farmId: item.farmId,
+        note: item.surplusNote || '',
+        priceNote: item.surplusPriceNote || '',
+        createdAt: item.createdAt,
+      })),
+  }
+}
+
+app.get('/api/live-status', (_req, res) => {
+  res.json(liveStatusPayload(loadStore()))
+})
+
+app.post('/api/pulse', (req, res) => {
+  const body = req.body ?? {}
+  const placeId = clean(body.placeId, 80)
+  const placeType = body.placeType === 'market' ? 'market' : 'farm'
+  if (!placeId) {
+    res.status(400).json({ error: 'placeId is required' })
+    return
+  }
+  const pulse = {
+    id: `pulse-${Date.now()}`,
+    placeId,
+    placeType,
+    tags: Array.isArray(body.tags) ? body.tags.filter((tag) => PULSE_TAGS.includes(tag)) : [],
+    createdAt: new Date().toISOString(),
+  }
+  const store = loadStore()
+  store.pulses = [pulse, ...(store.pulses ?? [])].slice(0, 400)
+  saveStore(store)
+  res.status(201).json({ pulse, pulses: store.pulses })
+})
+
+app.post('/api/farmer-update', (req, res) => {
+  const body = req.body ?? {}
+  const id = clean(body.farmId, 80)
+  if (!id) {
+    res.status(400).json({ error: 'farmId is required' })
+    return
+  }
+  saveFarmerUpdate(id, body, res)
+})
+
+app.post('/api/live-signals', (req, res) => {
+  const expected = process.env.SYNC_API_KEY
+  if (expected) {
+    const header = String(req.headers.authorization || '')
+    const bearer = header.startsWith('Bearer ') ? header.slice(7) : ''
+    const key = bearer || String(req.headers['x-sync-key'] || '')
+    if (key !== expected) {
+      res.status(401).json({ error: 'invalid sync key' })
+      return
+    }
+  }
+  const body = req.body ?? {}
+  const signals = body.signalsByFarmId
+  if (!signals || typeof signals !== 'object') {
+    res.status(400).json({ error: 'signalsByFarmId is required' })
+    return
+  }
+  const store = loadStore()
+  store.liveSignals = {
+    updatedAt: clean(body.updatedAt, 40) || new Date().toISOString(),
+    signalsByFarmId: signals,
+  }
+  saveStore(store)
+  res.json(liveStatusPayload(store))
 })
 
 app.get('/api/stats', (_req, res) => {
