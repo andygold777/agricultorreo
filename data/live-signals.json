@@ -207,7 +207,7 @@
     },
     "sandra-farms": {
       "status": "confirm",
-      "lastVerifiedAt": null,
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
       "sources": [
         "Google Maps",
         "Web"
@@ -222,7 +222,7 @@
     },
     "hacienda-pomarrosa": {
       "status": "confirm",
-      "lastVerifiedAt": null,
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
       "sources": [
         "Google Maps",
         "Web"
@@ -296,7 +296,7 @@
     },
     "hacienda-moraica": {
       "status": "confirm",
-      "lastVerifiedAt": null,
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
       "sources": [
         "Google Maps",
         "Web"
@@ -1236,6 +1236,215 @@
         "Especias",
         "Frutas",
         "Huevos"
+      ],
+      "surplusAlert": null
+    },
+    "el-pretexto-cayey": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Vegetales agroecológicos",
+        "Frutas tropicales",
+        "Cocina farm-to-table"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-prosperidad-jayuya": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café de Jayuya"
+      ],
+      "surplusAlert": null
+    },
+    "hotel-hacienda-gripinas": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Gastronomía criolla en La Campiña"
+      ],
+      "surplusAlert": null
+    },
+    "casa-grande-mountain-retreat": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Entorno de antigua hacienda cafetalera",
+        "Frutales tropicales"
+      ],
+      "surplusAlert": null
+    },
+    "finca-remedio-utuado": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Cacao",
+        "Frutales tropicales",
+        "Chocolate artesanal"
+      ],
+      "surplusAlert": null
+    },
+    "la-moca-house-adjuntas": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café",
+        "Cítricos"
+      ],
+      "surplusAlert": null
+    },
+    "finca-las-puertas-de-san-pedro": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café de montaña"
+      ],
+      "surplusAlert": null
+    },
+    "finca-victoria-barranquitas": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Entorno agrícola de montaña"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-iluminada-eco-retreat": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café de sombra de Maricao"
+      ],
+      "surplusAlert": null
+    },
+    "pitahaya-glamping-cabo-rojo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Entorno rural de Llanos Costa"
+      ],
+      "surplusAlert": null
+    },
+    "finca-alma-vida-san-sebastian": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Entorno agrícola de San Sebastián"
+      ],
+      "surplusAlert": null
+    },
+    "yuquiyu-treehouses-rio-grande": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Mangó",
+        "Vainilla",
+        "Palmas y flora tropical"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-siesta-alegre": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Centro ecuestre",
+        "Jardines tropicales"
+      ],
+      "surplusAlert": null
+    },
+    "hacienda-monte-rey-luquillo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Finca sostenible y bosque tropical"
+      ],
+      "surplusAlert": null
+    },
+    "finca-victoria-vieques": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Hierbas y cocina ayurvédica vegana",
+        "Jardines tropicales"
+      ],
+      "surplusAlert": null
+    },
+    "hatillo-holistic-homestead": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Huertos comestibles",
+        "Hierbas medicinales"
+      ],
+      "surplusAlert": null
+    },
+    "casa-algarrobo-arecibo": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Entorno agrícola de Arecibo"
+      ],
+      "surplusAlert": null
+    },
+    "coffee-estate-retreat-yauco": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-26T16:00:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Café de Yauco"
       ],
       "surplusAlert": null
     }
