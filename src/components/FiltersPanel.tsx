@@ -1,5 +1,8 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type {
   CategoryFilter,
+  ConsumerChip,
   FarmTagId,
   HarvestId,
   RadiusFilter,
@@ -11,6 +14,9 @@ import type {
 import type { SeasonItemId } from '../lib/season'
 import { useI18n } from '../lib/i18n'
 import { SeasonBanner } from './SeasonBanner'
+
+const BUY_MODES: ConsumerChip[] = ['compra-semana', 'mercados-hoy', 'pescaderias', 'quedarse', 'excedente']
+const CATEGORY_CHIPS: ConsumerChip[] = ['todo', 'cafe-cacao', 'animales', 'cosecha', 'flores', 'almuerzo']
 
 interface FiltersPanelProps {
   category: CategoryFilter
@@ -28,6 +34,10 @@ interface FiltersPanelProps {
   bestWeatherOnly: boolean
   openNowOnly: boolean
   overnightOnly: boolean
+  consumer: ConsumerChip
+  resultCount: number
+  onConsumer: (value: ConsumerChip) => void
+  onClear: () => void
   onCategory: (value: CategoryFilter) => void
   onRegion: (value: RegionFilter) => void
   onSize: (value: SizeFilter) => void
@@ -63,6 +73,10 @@ export function FiltersPanel({
   bestWeatherOnly,
   openNowOnly,
   overnightOnly,
+  consumer,
+  resultCount,
+  onConsumer,
+  onClear,
   onCategory,
   onRegion,
   onSize,
@@ -79,15 +93,77 @@ export function FiltersPanel({
   onBuildFavoritesRoute,
   onClose,
 }: FiltersPanelProps) {
-  const { t } = useI18n()
+  const { t, consumerLabel } = useI18n()
+  const anchorRef = useRef<HTMLSpanElement>(null)
+  const [sheetMode, setSheetMode] = useState<'inline' | 'sheet' | 'hidden'>('inline')
 
-  return (
-    <div className="filters-popover" role="dialog" aria-label={t.filters}>
+  useLayoutEffect(() => {
+    const media = window.matchMedia('(max-width: 920px)')
+    const sync = () => {
+      if (!media.matches) {
+        setSheetMode('inline')
+        return
+      }
+      const host = anchorRef.current?.closest('.list-controls, .floating-map-controls')
+      const visible = !host || getComputedStyle(host).display !== 'none'
+      setSheetMode(visible ? 'sheet' : 'hidden')
+    }
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (sheetMode !== 'sheet') return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [sheetMode])
+
+  if (sheetMode === 'hidden') return <span ref={anchorRef} hidden />
+
+  const panel = (
+    <div className={`filters-popover${sheetMode === 'sheet' ? ' is-sheet' : ''}`} role="dialog" aria-label={t.filters}>
       <div className="detail-head">
         <h2>{t.filters}</h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t.close}>
           ×
         </button>
+      </div>
+
+      <div className="filters-sheet-body">
+      <div className="pill-group">
+        <p className="pill-label">{t.filterBuyModes}</p>
+        <div className="pills">
+          {BUY_MODES.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              className={`pill${consumer === chip ? ' is-on' : ''}`}
+              onClick={() => onConsumer(consumer === chip ? 'todo' : chip)}
+            >
+              {consumerLabel(chip)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pill-group">
+        <p className="pill-label">{t.filterCategories}</p>
+        <div className="pills">
+          {CATEGORY_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              className={`pill${consumer === chip ? ' is-on' : ''}`}
+              onClick={() => onConsumer(chip)}
+            >
+              {consumerLabel(chip)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="pill-group">
@@ -281,6 +357,33 @@ export function FiltersPanel({
           {t.favoritesRoute}
         </button>
       )}
+      </div>
+
+      <div className="filters-sheet-actions">
+        <button type="button" className="btn btn-soft" onClick={onClear}>
+          {t.clearNow}
+        </button>
+        <button type="button" className="btn btn-maps" onClick={onClose}>
+          {t.seeResults(resultCount)}
+        </button>
+      </div>
     </div>
+  )
+
+  if (sheetMode === 'sheet') {
+    return createPortal(
+      <>
+        <button type="button" className="filters-sheet-backdrop" aria-label={t.close} onClick={onClose} />
+        {panel}
+      </>,
+      document.body,
+    )
+  }
+
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {panel}
+    </>
   )
 }

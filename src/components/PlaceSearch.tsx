@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type { Farm, Lang } from '../types'
 import { autocompleteExplore, type CatalogSuggestion, type LocationFocus, type PlaceSuggestion } from '../lib/placeSearch'
 import {
@@ -78,10 +78,26 @@ export function PlaceSearch({
           }}
           placeholder={t.searchPlaceholder}
         />
-        <button type="button" className="search-near" onClick={onNearMe} disabled={locating}>
+        {query && (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label={t.clearSearch}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              onQuery('')
+              setOpen(false)
+            }}
+          >
+            <X size={16} strokeWidth={1.8} />
+          </button>
+        )}
+        <button type="button" className="search-near" onClick={onNearMe} disabled={locating} aria-label={t.nearMe}>
           {locating ? t.locating : (
             <>
-              <Navigation size={14} strokeWidth={1.5} aria-hidden="true" /> {t.nearMe}
+              <Navigation size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span className="search-near-full">{t.nearMe}</span>
+              <span className="search-near-short">{t.nearShort}</span>
             </>
           )}
         </button>
@@ -89,12 +105,7 @@ export function PlaceSearch({
       {showBuyChips && (
         <div className="produce-buy-chips" aria-label={t.searchProduceGroup}>
           {QUICK_BUY_PRODUCE.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="produce-buy-chip"
-              onClick={() => onPickProduce(id)}
-            >
+            <button key={id} type="button" className="produce-buy-chip" onClick={() => onPickProduce(id)}>
               {produceLabel(id, lang as Lang)}
             </button>
           ))}
@@ -107,24 +118,41 @@ export function PlaceSearch({
       )}
       {showMenu && (
         <div className="place-search-menu" role="listbox" aria-label={t.searchPlaceholder}>
-          {showProduce && produceSuggestions.length > 0 && (
+          {showProduce && (
             <div className="place-search-group">
               <p>{t.searchProduceGroup}</p>
-              {produceSuggestions.map((concept) => (
-                <button
-                  key={concept.id}
-                  type="button"
-                  className="place-search-option"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    onPickProduce(concept.id)
-                    setOpen(false)
-                  }}
-                >
-                  <strong>{lang === 'en' ? concept.labelEn : concept.labelEs}</strong>
-                  <span>{t.produceBuyHint}</span>
-                </button>
-              ))}
+              <div className="produce-buy-chips is-menu">
+                {QUICK_BUY_PRODUCE.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="produce-buy-chip"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      onPickProduce(id)
+                      setOpen(false)
+                    }}
+                  >
+                    {produceLabel(id, lang as Lang)}
+                  </button>
+                ))}
+              </div>
+              {query.trim() &&
+                produceSuggestions.map((concept) => (
+                  <button
+                    key={concept.id}
+                    type="button"
+                    className="place-search-option"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      onPickProduce(concept.id)
+                      setOpen(false)
+                    }}
+                  >
+                    <strong>{lang === 'en' ? concept.labelEn : concept.labelEs}</strong>
+                    <span>{t.produceBuyHint}</span>
+                  </button>
+                ))}
             </div>
           )}
           {suggestions.places.length > 0 && (
@@ -144,9 +172,7 @@ export function PlaceSearch({
                   <strong>
                     {place.name} · {place.regionLabel}
                   </strong>
-                  <span>
-                    {place.kind === 'pueblo' ? t.searchPlaceHint : t.searchFlyHint}
-                  </span>
+                  <span>{place.kind === 'pueblo' ? t.searchPlaceHint : t.searchFlyHint}</span>
                 </button>
               ))}
             </div>

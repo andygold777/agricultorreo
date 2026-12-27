@@ -11,8 +11,10 @@ import { loadLang, saveLang } from './storage'
 
 const es = {
   tagline: (n: number) => `Directo a ${n} fincas de Puerto Rico · 0% intermediarios`,
-  searchPlaceholder: '¿Qué quieres comprar o adónde vas? (ej. cebollas, bell peppers, Jayuya...)',
+  searchPlaceholder: '¿Qué quieres comprar o adónde vas?',
   nearMe: 'Cerca de mí',
+  nearShort: 'Cerca',
+  clearSearch: 'Borrar búsqueda',
   locating: 'Buscando...',
   favorites: 'Favoritas',
   addFarm: 'Añade tu finca',
@@ -514,12 +516,26 @@ const es = {
   howToBuyMarket: (schedule: string) => `Cómo comprar: Mercado directo · ${schedule}`,
   viewFarmAndRoute: 'Ver ficha y ruta',
   whatsappBuy: 'WhatsApp',
+  filterBuyModes: 'Modo de compra / capas',
+  filterCategories: 'Categorías',
+  seeResults: (n: number) => `Ver ${n} resultados`,
+  resultsCompact: (farms: number, markets: number) =>
+    markets > 0 ? `${farms} fincas · ${markets} mercados` : `${farms} fincas`,
+  sortedByMatch: 'Ordenados por coincidencia',
+  producePepperTipShort: 'Pimientos de colores: confirma la cosecha.',
+  chipCompra: 'Compra',
+  chipMercados: 'Mercados',
+  chipPescaderias: 'Pescaderías',
+  chipDormir: 'Dormir',
+  chipExcedente: 'Excedente',
 }
 
 const en: typeof es = {
   tagline: (n: number) => `Direct to ${n} Puerto Rico farms · 0% middlemen`,
-  searchPlaceholder: 'What do you want to buy or where to? (e.g. onions, bell peppers, Jayuya...)',
+  searchPlaceholder: 'What do you want to buy or where to?',
   nearMe: 'Near me',
+  nearShort: 'Near',
+  clearSearch: 'Clear search',
   locating: 'Locating...',
   favorites: 'Favorites',
   addFarm: 'Add your farm',
@@ -1021,6 +1037,18 @@ const en: typeof es = {
   howToBuyMarket: (schedule: string) => `How to buy: Direct market · ${schedule}`,
   viewFarmAndRoute: 'See details and route',
   whatsappBuy: 'WhatsApp',
+  filterBuyModes: 'Shopping mode / layers',
+  filterCategories: 'Categories',
+  seeResults: (n: number) => `See ${n} results`,
+  resultsCompact: (farms: number, markets: number) =>
+    markets > 0 ? `${farms} farms · ${markets} markets` : `${farms} farms`,
+  sortedByMatch: 'Sorted by match',
+  producePepperTipShort: 'Colored peppers: confirm the harvest.',
+  chipCompra: 'Shop',
+  chipMercados: 'Markets',
+  chipPescaderias: 'Fish',
+  chipDormir: 'Stay',
+  chipExcedente: 'Surplus',
 }
 
 const ACTIVITY_LABELS: Record<Lang, Record<ActivityId, string>> = {

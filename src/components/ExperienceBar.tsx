@@ -11,6 +11,8 @@ const CONSUMER_CHIPS: ConsumerChip[] = [
   'almuerzo',
 ]
 
+const QUICK_MODES: ConsumerChip[] = ['compra-semana', 'mercados-hoy', 'pescaderias', 'quedarse', 'excedente']
+
 interface ExperienceBarProps {
   consumer: ConsumerChip
   filtersOpen: boolean
@@ -27,6 +29,13 @@ export function ExperienceBar({
   onToggleFilters,
 }: ExperienceBarProps) {
   const { t, consumerLabel } = useI18n()
+  const shortLabel: Record<string, string> = {
+    'compra-semana': t.chipCompra,
+    'mercados-hoy': t.chipMercados,
+    pescaderias: t.chipPescaderias,
+    quedarse: t.chipDormir,
+    excedente: t.chipExcedente,
+  }
 
   return (
     <section className="experience-bar" aria-label={t.experiences}>
@@ -39,53 +48,21 @@ export function ExperienceBar({
         >
           <Icon icon={SlidersHorizontal} size={14} />
           {t.filters}
-          {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+          {activeFilterCount > 0 ? <span className="filter-count">{activeFilterCount}</span> : null}
         </button>
-        <button
-          type="button"
-          className={`experience-chip is-staple staple-launch${consumer === 'compra-semana' ? ' is-on' : ''}`}
-          aria-pressed={consumer === 'compra-semana'}
-          onClick={() => onConsumer(consumer === 'compra-semana' ? 'todo' : 'compra-semana')}
-        >
-          <Icon icon={CONSUMER_ICONS['compra-semana']} size={14} />
-          {consumerLabel('compra-semana')}
-        </button>
-        <button
-          type="button"
-          className={`experience-chip is-market staple-launch${consumer === 'mercados-hoy' ? ' is-on' : ''}`}
-          aria-pressed={consumer === 'mercados-hoy'}
-          onClick={() => onConsumer(consumer === 'mercados-hoy' ? 'todo' : 'mercados-hoy')}
-        >
-          <Icon icon={CONSUMER_ICONS['mercados-hoy']} size={14} />
-          {consumerLabel('mercados-hoy')}
-        </button>
-        <button
-          type="button"
-          className={`experience-chip is-fish staple-launch${consumer === 'pescaderias' ? ' is-on' : ''}`}
-          aria-pressed={consumer === 'pescaderias'}
-          onClick={() => onConsumer(consumer === 'pescaderias' ? 'todo' : 'pescaderias')}
-        >
-          <Icon icon={CONSUMER_ICONS.pescaderias} size={14} />
-          {consumerLabel('pescaderias')}
-        </button>
-        <button
-          type="button"
-          className={`experience-chip is-stay staple-launch${consumer === 'quedarse' ? ' is-on' : ''}`}
-          aria-pressed={consumer === 'quedarse'}
-          onClick={() => onConsumer(consumer === 'quedarse' ? 'todo' : 'quedarse')}
-        >
-          <Icon icon={CONSUMER_ICONS.quedarse} size={14} />
-          {consumerLabel('quedarse')}
-        </button>
-        <button
-          type="button"
-          className={`experience-chip is-surplus staple-launch${consumer === 'excedente' ? ' is-on' : ''}`}
-          aria-pressed={consumer === 'excedente'}
-          onClick={() => onConsumer(consumer === 'excedente' ? 'todo' : 'excedente')}
-        >
-          <Icon icon={CONSUMER_ICONS.excedente} size={14} />
-          {consumerLabel('excedente')}
-        </button>
+        {QUICK_MODES.map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            className={`experience-chip staple-launch${chip === 'compra-semana' ? ' is-staple' : ''}${chip === 'mercados-hoy' ? ' is-market' : ''}${chip === 'pescaderias' ? ' is-fish' : ''}${chip === 'quedarse' ? ' is-stay' : ''}${chip === 'excedente' ? ' is-surplus' : ''}${consumer === chip ? ' is-on' : ''}`}
+            aria-pressed={consumer === chip}
+            onClick={() => onConsumer(consumer === chip ? 'todo' : chip)}
+          >
+            <Icon icon={CONSUMER_ICONS[chip]} size={14} />
+            <span className="chip-label-full">{consumerLabel(chip)}</span>
+            <span className="chip-label-short">{shortLabel[chip]}</span>
+          </button>
+        ))}
       </div>
       <div className="experience-scroll">
         {CONSUMER_CHIPS.map((chip) => {

@@ -55,7 +55,6 @@ import {
   matchFarmProduce,
   matchMarketProduce,
   produceLabel,
-  produceSearchPhrase,
   queryHasProduce,
   type ProduceId,
 } from './lib/produceSearch'
@@ -460,7 +459,6 @@ export default function App() {
     Boolean(locationFocus),
   ].filter(Boolean).length
 
-  const filtersActive = activeFilterCount > 0
   const checkInStamp = `${checkIns.length}:${pulseFarmIds.length}`
   const recentCheckIns = useMemo(() => {
     const byId = new Map<string, CommunityCheckIn>()
@@ -956,15 +954,6 @@ export default function App() {
     if (parsed.place) {
       applyLocationFocus(parsed.place, parsed.keyword, parsed.intent)
       if (window.innerWidth < 921 && queryHasProduce(query)) setMobileView('lista')
-      if (queryHasProduce(query)) {
-        window.setTimeout(() => {
-          const target =
-          window.innerWidth < 921
-            ? document.querySelector('.farm-list .produce-match-block')
-            : document.querySelector('.farm-list .produce-results-banner')
-        target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
-        }, 80)
-      }
       return
     }
     if (parsed.intent === 'pescaderia') setConsumer('pescaderias')
@@ -972,15 +961,6 @@ export default function App() {
     if (parsed.intent === 'mercado') setConsumer('mercados-hoy')
     setMode('explorar')
     if (window.innerWidth < 921 && queryHasProduce(query)) setMobileView('lista')
-    if (queryHasProduce(query)) {
-      window.setTimeout(() => {
-        const target =
-          window.innerWidth < 921
-            ? document.querySelector('.farm-list .produce-match-block')
-            : document.querySelector('.farm-list .produce-results-banner')
-        target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
-      }, 80)
-    }
   }
 
   function pickProduce(id: ProduceId) {
@@ -993,13 +973,6 @@ export default function App() {
     setMode('explorar')
     setSelectedId(null)
     if (window.innerWidth < 921) setMobileView('lista')
-    window.setTimeout(() => {
-      const target =
-        window.innerWidth < 921
-          ? document.querySelector('.farm-list .produce-match-block')
-          : document.querySelector('.farm-list .produce-results-banner')
-      target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
-    }, 80)
   }
 
   function pickCatalogSuggestion(item: CatalogSuggestion) {
@@ -1026,7 +999,7 @@ export default function App() {
         onPickPlace={(focus) => applyLocationFocus(focus, parseExploreQuery(query).keyword, parseExploreQuery(query).intent)}
         onPickCatalog={pickCatalogSuggestion}
         onPickProduce={pickProduce}
-        showBuyChips
+        showBuyChips={consumer === 'compra-semana' && !query.trim()}
         onSubmit={submitSearch}
         onClearLocation={() => {
           setLocationFocus(null)
@@ -1050,20 +1023,6 @@ export default function App() {
           onToggleFilters={() => setFiltersOpen((value) => !value)}
         />
         {produceQuery.concepts.length === 0 && <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />}
-        {filtersActive && (
-          <div className="active-filter-bar">
-            <span>
-              {consumer === 'mercados-hoy'
-                ? t.showingMarkets(visibleMarkets.length, FARMERS_MARKETS.length)
-                : consumer === 'pescaderias'
-                  ? t.showingPescaderias(visiblePescaderias.length, PESCADERIA_LIST.length)
-                  : t.showingFarms(filteredFarms.length, allFarms.length)}
-            </span>
-            <button type="button" className="text-link" onClick={clearFilters}>
-              {t.clearNow}
-            </button>
-          </div>
-        )}
         {filtersOpen && (
           <FiltersPanel
             category={category}
@@ -1081,6 +1040,16 @@ export default function App() {
             bestWeatherOnly={bestWeatherOnly}
             openNowOnly={openNowOnly}
             overnightOnly={consumer === 'quedarse'}
+            consumer={consumer}
+            resultCount={
+              consumer === 'mercados-hoy'
+                ? visibleMarkets.length
+                : consumer === 'pescaderias'
+                  ? visiblePescaderias.length
+                  : filteredFarms.length + (showMarketsInList ? visibleMarkets.length : 0)
+            }
+            onConsumer={setConsumer}
+            onClear={clearFilters}
             onCategory={setCategory}
             onRegion={setRegion}
             onSize={setSize}
@@ -1250,18 +1219,26 @@ export default function App() {
             )}
             </div>
             <div className="farm-list">
-              {produceQuery.concepts.length > 0 && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
-                <div className="produce-results-banner">
+              <div className="results-count-bar">
                   <p>
-                    {t.produceResults(
-                      filteredFarms.length,
-                      visibleMarkets.length,
-                      produceSearchPhrase(produceQuery.concepts, lang),
-                    )}
+                    {consumer === 'mercados-hoy'
+                      ? t.showingMarkets(visibleMarkets.length, FARMERS_MARKETS.length)
+                      : consumer === 'pescaderias'
+                        ? t.showingPescaderias(visiblePescaderias.length, PESCADERIA_LIST.length)
+                        : t.resultsCompact(
+                            filteredFarms.length,
+                            showMarketsInList ? visibleMarkets.length : 0,
+                          )}
                   </p>
-                  {produceQuery.mentionsPeppers && <p className="produce-tip">{t.producePepperTip}</p>}
-                </div>
-              )}
+                  <button type="button" className="text-link" onClick={clearFilters}>
+                    {t.clearNow}
+                  </button>
+              </div>
+              {produceQuery.mentionsPeppers ? (
+                <p className="produce-tip-line">{t.producePepperTipShort}</p>
+              ) : produceQuery.concepts.length > 0 ? (
+                <p className="produce-tip-line">{t.sortedByMatch}</p>
+              ) : null}
               {consumer === 'mercados-hoy' ? (
                 visibleMarkets.length === 0 ? (
                   <p className="empty-list">{t.emptyMarkets}</p>

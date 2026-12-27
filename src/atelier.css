@@ -795,12 +795,13 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  flex-wrap: wrap;
-  overflow: visible;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .staple-launch {
-  flex: 1 1 calc(50% - 8px);
+  flex: 0 0 auto;
   justify-content: center;
   min-height: 36px;
   white-space: nowrap;
@@ -1251,16 +1252,6 @@
 }
 
 @media (max-width: 920px) {
-  .app-shell.mode-explorar .floating-map-controls .experience-tools {
-    flex-wrap: wrap;
-  }
-
-  .app-shell.mode-explorar .floating-map-controls .staple-launch {
-    flex: 1 1 calc(50% - 8px);
-    min-height: 34px;
-    padding-inline: 10px;
-  }
-
   .app-shell.mode-explorar .floating-map-controls .season-banner {
     display: none;
   }
@@ -1996,4 +1987,342 @@
     border-color: #1f6b52;
     color: #fff;
   }
+}
+
+.chip-label-short,
+.search-near-short {
+  display: none;
+}
+
+.search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.search-wrap input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c85a32;
+  color: #fffaf4;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.experience-chip.is-staple.is-on,
+.experience-chip.is-staple.is-on:hover {
+  background: #c85a32;
+  color: #fffaf4;
+  border-color: #c85a32;
+}
+
+.results-count-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  max-height: 40px;
+  padding: 0 2px;
+}
+
+.results-count-bar p {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.results-count-bar .text-link {
+  flex: 0 0 auto;
+}
+
+.produce-tip-line {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.filters-sheet-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.filters-sheet-actions .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.filters-sheet-backdrop {
+  display: none;
+}
+
+.app-shell.mode-explorar .sidebar .season-banner.is-compact .season-pills,
+.app-shell.mode-explorar .floating-map-controls .season-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 920px) {
+  .chip-label-full,
+  .search-near-full,
+  .search-near-short {
+    display: none;
+  }
+
+  .chip-label-short {
+    display: inline;
+  }
+
+  .app-shell.mode-explorar .workspace.view-lista .sidebar {
+    top: 66px;
+    padding: 10px 10px 8px;
+    gap: 8px;
+  }
+
+  .app-shell.mode-explorar .workspace.view-lista .rail-toolbar,
+  .app-shell.mode-explorar .list-controls .season-banner,
+  .app-shell.mode-explorar .floating-map-controls .season-banner,
+  .app-shell.mode-explorar .list-controls .surplus-strip,
+  .app-shell.mode-explorar .floating-map-controls .surplus-strip,
+  .app-shell.mode-explorar .experience-scroll {
+    display: none;
+  }
+
+  .app-shell.mode-explorar .list-controls,
+  .app-shell.mode-explorar .floating-map-controls {
+    gap: 8px;
+  }
+
+  .app-shell.mode-explorar .workspace.view-lista .list-controls {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    padding-bottom: 4px;
+    background: var(--header);
+  }
+
+  .app-shell.mode-explorar .experience-bar {
+    display: block;
+    padding: 0;
+    background: transparent;
+  }
+
+  .app-shell.mode-explorar .experience-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+
+  .app-shell.mode-explorar .experience-tools::-webkit-scrollbar,
+  .produce-buy-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-shell.mode-explorar .filter-launch,
+  .app-shell.mode-explorar .staple-launch,
+  .app-shell.mode-explorar .experience-chip {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .place-search {
+    gap: 6px;
+  }
+
+  .search-wrap.top-search {
+    min-height: 44px;
+    padding: 4px 4px 4px 10px;
+    border-radius: 16px;
+    gap: 6px;
+  }
+
+  .search-wrap.top-search input {
+    font-size: 0.8rem;
+  }
+
+  .farm-photo.is-ready .farm-photo-fallback {
+    display: none;
+  }
+
+  .search-near {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .app-shell.mode-explorar .workspace.view-lista .floating-map-controls {
+    display: none;
+  }
+
+  .produce-buy-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .produce-buy-chips.is-menu {
+    padding: 2px 4px 6px;
+  }
+
+  .results-count-bar {
+    min-height: 32px;
+    max-height: 36px;
+  }
+
+  .farm-list {
+    gap: 12px;
+  }
+
+  .farm-card-blurb,
+  .farm-card .staple-tag,
+  .farm-card .experience-pill,
+  .farm-card .stay-card-block,
+  .farm-card .visit-chip {
+    display: none;
+  }
+
+  .farm-card .tag-row > :nth-child(n + 4) {
+    display: none;
+  }
+
+  .farm-photo-card {
+    aspect-ratio: 2.4 / 1;
+    max-height: 128px;
+    object-fit: cover;
+  }
+
+  .farm-card-main {
+    padding: 8px 12px 4px;
+  }
+
+  .farm-card h3 {
+    font-size: 1.05rem;
+  }
+
+  .produce-match-block {
+    gap: 6px;
+    padding: 0 12px 8px;
+  }
+
+  .produce-match-block .btn,
+  .btn-whatsapp {
+    min-height: 36px;
+  }
+
+  .route-toggle {
+    margin: 0 12px 8px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+
+  .filters-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1700;
+    border: 0;
+    background: rgba(8, 12, 10, 0.42);
+  }
+
+  .filters-popover.is-sheet {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1710;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-height: min(86dvh, 760px);
+    overflow: hidden;
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .filters-popover.is-sheet .filters-sheet-body {
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: 8px;
+  }
+
+  .filters-popover.is-sheet .filters-sheet-actions {
+    position: static;
+    flex: 0 0 auto;
+    margin-top: 8px;
+    padding-top: 10px;
+    background: var(--card);
+  }
+
+  .filters-popover.is-sheet .pill-group {
+    margin-top: 16px;
+  }
+
+  .filters-popover.is-sheet .season-banner.is-compact .season-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+[data-theme='dark'] .experience-chip.is-staple {
+  background: color-mix(in srgb, #c85a32 22%, var(--card));
+  color: #f4efe6;
+  border-color: color-mix(in srgb, #c85a32 55%, var(--line));
+}
+
+[data-theme='dark'] .experience-chip.is-staple.is-on {
+  background: #c85a32;
+  color: #fffaf4;
+  border-color: #c85a32;
+}
+
+[data-theme='dark'] .search-clear {
+  color: #f4efe6;
+}
+
+[data-theme='dark'] .results-count-bar p,
+[data-theme='dark'] .produce-tip-line {
+  color: #f4efe6;
+}
+
+[data-theme='dark'] .produce-tip-line {
+  color: #c9d2cb;
+}
+
+[data-theme='dark'] .filters-popover.is-sheet,
+[data-theme='dark'] .filters-popover.is-sheet .filters-sheet-actions {
+  background: #121a16;
 }
