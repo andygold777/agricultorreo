@@ -11,7 +11,7 @@ import { loadLang, saveLang } from './storage'
 
 const es = {
   tagline: (n: number) => `Directo a ${n} fincas de Puerto Rico · 0% intermediarios`,
-  searchPlaceholder: '¿Dónde o qué buscas? (ej. Jayuya, Rincón, café, pescadería...)',
+  searchPlaceholder: '¿Qué quieres comprar o adónde vas? (ej. cebollas, bell peppers, Jayuya...)',
   nearMe: 'Cerca de mí',
   locating: 'Buscando...',
   favorites: 'Favoritas',
@@ -502,11 +502,23 @@ const es = {
   searchKindMarket: 'Mercado',
   searchKindPescaderia: 'Pescadería',
   backToExploreMap: '← Explorar mapa',
+  searchProduceGroup: 'Productos para comprar',
+  produceBuyHint: 'Buscar dónde comprar este producto',
+  produceResults: (farms: number, markets: number, items: string) =>
+    `${farms} ${farms === 1 ? 'finca' : 'fincas'} y ${markets} ${markets === 1 ? 'mercado' : 'mercados'} con ${items} · Ordenados por los que tienen ambos`,
+  producePepperTip:
+    'Los pimientos morrones de colores (amarillo, verde, rojo) varían por cosecha en finca; confirma por WhatsApp o visita una Plaza del Mercado.',
+  matchHaveAll: (matched: number, requested: number, products: string) => `Tiene ${matched} de ${requested}: ${products}`,
+  matchHave: (products: string) => `Tiene: ${products}`,
+  howToBuyFarm: 'Cómo comprar: Venta en finca · Confirma por WhatsApp',
+  howToBuyMarket: (schedule: string) => `Cómo comprar: Mercado directo · ${schedule}`,
+  viewFarmAndRoute: 'Ver ficha y ruta',
+  whatsappBuy: 'WhatsApp',
 }
 
 const en: typeof es = {
   tagline: (n: number) => `Direct to ${n} Puerto Rico farms · 0% middlemen`,
-  searchPlaceholder: 'Where or what? (e.g. Jayuya, Rincón, coffee, fish market...)',
+  searchPlaceholder: 'What do you want to buy or where to? (e.g. onions, bell peppers, Jayuya...)',
   nearMe: 'Near me',
   locating: 'Locating...',
   favorites: 'Favorites',
@@ -997,6 +1009,18 @@ const en: typeof es = {
   searchKindMarket: 'Market',
   searchKindPescaderia: 'Fish market',
   backToExploreMap: '← Explore map',
+  searchProduceGroup: 'Products to buy',
+  produceBuyHint: 'Find where to buy this product',
+  produceResults: (farms: number, markets: number, items: string) =>
+    `${farms} ${farms === 1 ? 'farm' : 'farms'} and ${markets} ${markets === 1 ? 'market' : 'markets'} with ${items} · Sorted by places that have both`,
+  producePepperTip:
+    'Colored bell peppers (yellow, green, red) vary by farm harvest; confirm on WhatsApp or visit a market plaza.',
+  matchHaveAll: (matched: number, requested: number, products: string) => `Has ${matched} of ${requested}: ${products}`,
+  matchHave: (products: string) => `Has: ${products}`,
+  howToBuyFarm: 'How to buy: Farm stand · Confirm on WhatsApp',
+  howToBuyMarket: (schedule: string) => `How to buy: Direct market · ${schedule}`,
+  viewFarmAndRoute: 'See details and route',
+  whatsappBuy: 'WhatsApp',
 }
 
 const ACTIVITY_LABELS: Record<Lang, Record<ActivityId, string>> = {

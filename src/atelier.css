@@ -926,6 +926,87 @@
   font-size: 0.78rem;
 }
 
+.produce-buy-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.produce-buy-chip {
+  flex: 0 0 auto;
+  border: 1px solid #143628;
+  background: #f4f7f2;
+  color: #143628;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.produce-results-banner {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #143628;
+  border-radius: 16px;
+  background: #f4f7f2;
+  color: #143628;
+}
+
+.produce-results-banner p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.produce-tip {
+  font-weight: 600 !important;
+  font-size: 0.82rem;
+}
+
+.produce-match-block {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.produce-match-badge {
+  margin: 0;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #143628;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.how-to-buy {
+  margin: 0;
+  color: #143628;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.produce-match-block .btn {
+  width: fit-content;
+  min-height: 40px;
+}
+
+[data-theme='dark'] .produce-buy-chip,
+[data-theme='dark'] .produce-results-banner,
+[data-theme='dark'] .how-to-buy {
+  background: #173328;
+  color: #f4efe6;
+  border-color: #8fbfa4;
+}
+
+[data-theme='dark'] .produce-match-badge {
+  background: #1f6b52;
+}
+
 .pescaderia-pin {
   position: relative;
   width: 38px;

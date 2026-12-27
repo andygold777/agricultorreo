@@ -1,9 +1,11 @@
 import type { Farm, UserOrigin } from '../types'
+import { whatsappHref } from '../lib/contact'
 import { driveMinutesFromSanJuan, formatMiles, haversineMiles } from '../lib/geo'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
 import { farmPinKind } from '../lib/farmPins'
 import { useI18n } from '../lib/i18n'
 import type { TrustView } from '../lib/liveSignals'
+import { produceWhatsAppMessage, type ProduceId, type ProduceMatch } from '../lib/produceSearch'
 import { farmSellsWeeklyStaples, farmStapleTags } from '../lib/staples'
 import { FarmPhoto } from './FarmPhoto'
 import { Heart, Icon, PIN_ICONS } from './icons'
@@ -21,6 +23,8 @@ interface FarmCardProps {
   trust?: TrustView
   surplusNote?: string
   placeNote?: string
+  produceMatch?: ProduceMatch
+  produceQuery?: ProduceId[]
   onOpen: () => void
   onToggleRoute: () => void
   onToggleFavorite: () => void
@@ -38,11 +42,20 @@ export function FarmCard({
   trust,
   surplusNote,
   placeNote,
+  produceMatch,
+  produceQuery = [],
   onOpen,
   onToggleRoute,
   onToggleFavorite,
 }: FarmCardProps) {
   const { t, lang, activityLabel } = useI18n()
+  const matchLabel =
+    produceMatch && produceMatch.matchCount > 0
+      ? produceMatch.requestedCount > 1
+        ? t.matchHaveAll(produceMatch.matchCount, produceMatch.requestedCount, produceMatch.matchedProducts.join(' · '))
+        : t.matchHave(produceMatch.matchedProducts.join(' · '))
+      : ''
+  const waHref = matchLabel ? whatsappHref(farm.phone, produceWhatsAppMessage(produceQuery, lang)) : null
   const stapleTags = farmStapleTags(farm, lang)
   const distance = origin ? formatMiles(haversineMiles(origin, farm)) : null
   const drive = driveMinutesFromSanJuan(farm)
@@ -107,6 +120,21 @@ export function FarmCard({
           ))}
         </div>
       </button>
+      {matchLabel && (
+        <div className="produce-match-block">
+          <p className="produce-match-badge">{matchLabel}</p>
+          <p className="how-to-buy">{t.howToBuyFarm}</p>
+          {waHref ? (
+            <a className="btn btn-whatsapp" href={waHref} target="_blank" rel="noreferrer">
+              {t.whatsappBuy}
+            </a>
+          ) : (
+            <button type="button" className="btn btn-soft" onClick={onOpen}>
+              {t.viewFarmAndRoute}
+            </button>
+          )}
+        </div>
+      )}
       {farm.overnightStay && (
         <div className="stay-card-block">
           <p>{lang === 'en' ? farm.lodgingDescriptionEn || farm.lodgingDescription : farm.lodgingDescription}</p>

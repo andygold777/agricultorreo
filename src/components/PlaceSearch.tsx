@@ -2,6 +2,13 @@ import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import type { Farm, Lang } from '../types'
 import { autocompleteExplore, type CatalogSuggestion, type LocationFocus, type PlaceSuggestion } from '../lib/placeSearch'
+import {
+  QUICK_BUY_PRODUCE,
+  produceLabel,
+  queryHasProduce,
+  suggestProduce,
+  type ProduceId,
+} from '../lib/produceSearch'
 import { useI18n } from '../lib/i18n'
 import { Navigation } from './icons'
 
@@ -10,9 +17,11 @@ interface PlaceSearchProps {
   farms: Farm[]
   locating: boolean
   locationFocus: LocationFocus | null
+  showBuyChips: boolean
   onQuery: (value: string) => void
   onPickPlace: (focus: LocationFocus) => void
   onPickCatalog: (item: CatalogSuggestion) => void
+  onPickProduce: (id: ProduceId) => void
   onSubmit: () => void
   onClearLocation: () => void
   onNearMe: () => void
@@ -23,9 +32,11 @@ export function PlaceSearch({
   farms,
   locating,
   locationFocus,
+  showBuyChips,
   onQuery,
   onPickPlace,
   onPickCatalog,
+  onPickProduce,
   onSubmit,
   onClearLocation,
   onNearMe,
@@ -33,7 +44,12 @@ export function PlaceSearch({
   const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const suggestions = useMemo(() => autocompleteExplore(query, farms, lang as Lang), [farms, lang, query])
-  const showMenu = open && query.trim().length > 0 && (suggestions.places.length > 0 || suggestions.catalog.length > 0)
+  const produceSuggestions = useMemo(() => suggestProduce(query, lang as Lang), [lang, query])
+  const showProduce = open && (query.trim().length === 0 || queryHasProduce(query) || produceSuggestions.length > 0)
+  const showMenu =
+    open &&
+    (showProduce ||
+      (query.trim().length > 0 && (suggestions.places.length > 0 || suggestions.catalog.length > 0)))
 
   return (
     <div className="place-search">
@@ -70,6 +86,20 @@ export function PlaceSearch({
           )}
         </button>
       </label>
+      {showBuyChips && (
+        <div className="produce-buy-chips" aria-label={t.searchProduceGroup}>
+          {QUICK_BUY_PRODUCE.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="produce-buy-chip"
+              onClick={() => onPickProduce(id)}
+            >
+              {produceLabel(id, lang as Lang)}
+            </button>
+          ))}
+        </div>
+      )}
       {locationFocus && (
         <button type="button" className="location-chip" onClick={onClearLocation}>
           {t.searchingNear(locationFocus.name)} ×
@@ -77,6 +107,26 @@ export function PlaceSearch({
       )}
       {showMenu && (
         <div className="place-search-menu" role="listbox" aria-label={t.searchPlaceholder}>
+          {showProduce && produceSuggestions.length > 0 && (
+            <div className="place-search-group">
+              <p>{t.searchProduceGroup}</p>
+              {produceSuggestions.map((concept) => (
+                <button
+                  key={concept.id}
+                  type="button"
+                  className="place-search-option"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    onPickProduce(concept.id)
+                    setOpen(false)
+                  }}
+                >
+                  <strong>{lang === 'en' ? concept.labelEn : concept.labelEs}</strong>
+                  <span>{t.produceBuyHint}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {suggestions.places.length > 0 && (
             <div className="place-search-group">
               <p>{t.searchPlacesGroup}</p>

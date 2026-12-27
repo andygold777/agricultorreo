@@ -20,7 +20,8 @@ import type {
 import { deriveActivities, farmMatchesExperience, isActivityId } from './activities'
 import { farmSellsWeeklyStaples } from './staples'
 import { cleanText } from './contact'
-import { farmHaystack, farmMatchesHarvest, farmMatchesProduct, farmMatchesTag } from './products'
+import { farmMatchesHarvest, farmMatchesProduct, farmMatchesTag } from './products'
+import { matchFarmProduce } from './produceSearch'
 import { findPueblo } from './pueblos'
 import { fold, slugify } from './text'
 import { haversineMiles, isNearSanJuan } from './geo'
@@ -100,7 +101,7 @@ export const BASE_FARMS: Farm[] = (fincas as RawFarm[]).map(normalizeFarm)
 export function farmMatchesSearch(farm: Farm, query: string): boolean {
   const needle = fold(query)
   if (!needle) return true
-  return farmHaystack(farm).includes(needle)
+  return matchFarmProduce(farm, query).matches
 }
 
 export interface FarmQuery {

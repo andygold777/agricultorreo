@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs'
 
 const farms = JSON.parse(readFileSync(new URL('../src/data/fincas.json', import.meta.url), 'utf8'))
 
-if (farms.length < 102) {
-  throw new Error(`Expected at least 102 farms, got ${farms.length}`)
+if (farms.length < 105) {
+  throw new Error(`Expected at least 105 farms, got ${farms.length}`)
+}
+
+for (const id of ['finca-gonzalez-guanica', 'finca-andres-rodriguez-morejon', 'fa-horti-products-utuado']) {
+  if (!farms.some((farm) => farm.id === id)) throw new Error(`Missing produce farm ${id}`)
 }
 
 const overnight = farms.filter((farm) => farm.overnightStay)

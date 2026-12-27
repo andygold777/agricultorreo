@@ -49,6 +49,16 @@ import {
   type CatalogSuggestion,
   type LocationFocus,
 } from './lib/placeSearch'
+import {
+  analyzeProduceQuery,
+  compareProduceMatches,
+  matchFarmProduce,
+  matchMarketProduce,
+  produceLabel,
+  produceSearchPhrase,
+  queryHasProduce,
+  type ProduceId,
+} from './lib/produceSearch'
 import { farmHasSurplus, farmSurplus } from './lib/surplus'
 import { fetchLiveSignalsFile, trustForPlace } from './lib/liveSignals'
 import { livePulsePlaceIds, mergePulses, saveLocalPulse } from './lib/pulses'
@@ -288,15 +298,26 @@ export default function App() {
           ? []
           : openFiltered
     const located = locationFocus ? rankByFocus(surplusFiltered, locationFocus) : surplusFiltered
-    if (!bestWeatherOnly) return located
-    const visitable = located
+    const produceText = locationFocus ? locationKeyword : query
+    const rankedProduce =
+      analyzeProduceQuery(produceText).concepts.length > 0
+        ? [...located].sort((a, b) =>
+            compareProduceMatches(matchFarmProduce(a, produceText), matchFarmProduce(b, produceText)),
+          )
+        : located
+    if (!bestWeatherOnly) return rankedProduce
+    const visitable = rankedProduce
     if (zoneWeather.length === 0) return visitable
     const scored = visitable
       .map((farm) => ({ farm, score: farmWeatherScore(farm, zoneWeather) }))
       .sort((a, b) => a.score - b.score)
     const cutoff = scored[Math.min(scored.length - 1, Math.max(4, Math.ceil(scored.length * 0.35)))]?.score ?? 99
     const weatherFarms = scored.filter((item) => item.score <= cutoff).map((item) => item.farm)
-    return locationFocus ? rankByFocus(weatherFarms, locationFocus) : weatherFarms
+    const weatherLocated = locationFocus ? rankByFocus(weatherFarms, locationFocus) : weatherFarms
+    if (analyzeProduceQuery(produceText).concepts.length === 0) return weatherLocated
+    return [...weatherLocated].sort((a, b) =>
+      compareProduceMatches(matchFarmProduce(a, produceText), matchFarmProduce(b, produceText)),
+    )
   }, [
     allFarms,
     query,
@@ -366,15 +387,22 @@ export default function App() {
     }))
     return [...suggestions, ...customShoppingItems]
   }, [shoppingFarms, checkedShoppingIds, customShoppingItems])
+  const produceSearchText = locationFocus ? locationKeyword : query
+  const produceQuery = useMemo(() => analyzeProduceQuery(produceSearchText), [produceSearchText])
   const visibleMarkets = useMemo(() => {
+    const keyword = locationFocus ? locationKeyword : query
     const matched = FARMERS_MARKETS.filter((market) => {
       if (region !== 'toda' && market.region !== region) return false
       if (townFilter && fold(market.municipality) !== fold(townFilter)) return false
-      if (locationFocus) return true
-      return marketMatchesQuery(market, query)
+      if (locationFocus && !keyword) return true
+      return marketMatchesQuery(market, keyword || query)
     })
-    return locationFocus ? rankByFocus(matched, locationFocus) : matched
-  }, [locationFocus, query, region, townFilter])
+    const located = locationFocus ? rankByFocus(matched, locationFocus) : matched
+    if (produceQuery.concepts.length === 0) return located
+    return [...located].sort((a, b) =>
+      compareProduceMatches(matchMarketProduce(a, produceSearchText), matchMarketProduce(b, produceSearchText)),
+    )
+  }, [locationFocus, locationKeyword, produceQuery.concepts.length, produceSearchText, query, region, townFilter])
   const visiblePescaderias = useMemo(() => {
     const keyword = locationFocus ? locationKeyword : query
     const matched = PESCADERIA_LIST.filter((item) => {
@@ -390,7 +418,16 @@ export default function App() {
     return locationFocus ? rankByFocus(matched, locationFocus) : matched
   }, [consumer, locationFocus, locationKeyword, query, region, townFilter])
   const showMarketsOnMap =
-    consumer === 'todo' || consumer === 'mercados-hoy' || Boolean(locationFocus) || Boolean(query.trim())
+    consumer === 'todo' ||
+    consumer === 'compra-semana' ||
+    consumer === 'mercados-hoy' ||
+    Boolean(locationFocus) ||
+    Boolean(query.trim())
+  const showMarketsInList =
+    consumer === 'todo' ||
+    consumer === 'compra-semana' ||
+    Boolean(query.trim()) ||
+    Boolean(locationFocus)
   const showPescaderiasOnMap =
     consumer === 'pescaderias' ||
     Boolean(locationFocus) ||
@@ -918,12 +955,51 @@ export default function App() {
     const parsed = parseExploreQuery(query)
     if (parsed.place) {
       applyLocationFocus(parsed.place, parsed.keyword, parsed.intent)
+      if (window.innerWidth < 921 && queryHasProduce(query)) setMobileView('lista')
+      if (queryHasProduce(query)) {
+        window.setTimeout(() => {
+          const target =
+          window.innerWidth < 921
+            ? document.querySelector('.farm-list .produce-match-block')
+            : document.querySelector('.farm-list .produce-results-banner')
+        target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
+        }, 80)
+      }
       return
     }
     if (parsed.intent === 'pescaderia') setConsumer('pescaderias')
     if (parsed.intent === 'dormir') setConsumer('quedarse')
     if (parsed.intent === 'mercado') setConsumer('mercados-hoy')
     setMode('explorar')
+    if (window.innerWidth < 921 && queryHasProduce(query)) setMobileView('lista')
+    if (queryHasProduce(query)) {
+      window.setTimeout(() => {
+        const target =
+          window.innerWidth < 921
+            ? document.querySelector('.farm-list .produce-match-block')
+            : document.querySelector('.farm-list .produce-results-banner')
+        target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
+      }, 80)
+    }
+  }
+
+  function pickProduce(id: ProduceId) {
+    const label = produceLabel(id, lang)
+    setQuery(label)
+    setLocationFocus(null)
+    setLocationKeyword('')
+    setMapFocus(null)
+    setConsumer('todo')
+    setMode('explorar')
+    setSelectedId(null)
+    if (window.innerWidth < 921) setMobileView('lista')
+    window.setTimeout(() => {
+      const target =
+        window.innerWidth < 921
+          ? document.querySelector('.farm-list .produce-match-block')
+          : document.querySelector('.farm-list .produce-results-banner')
+      target?.scrollIntoView({ block: window.innerWidth < 921 ? 'center' : 'start' })
+    }, 80)
   }
 
   function pickCatalogSuggestion(item: CatalogSuggestion) {
@@ -949,6 +1025,8 @@ export default function App() {
         }}
         onPickPlace={(focus) => applyLocationFocus(focus, parseExploreQuery(query).keyword, parseExploreQuery(query).intent)}
         onPickCatalog={pickCatalogSuggestion}
+        onPickProduce={pickProduce}
+        showBuyChips
         onSubmit={submitSearch}
         onClearLocation={() => {
           setLocationFocus(null)
@@ -971,7 +1049,7 @@ export default function App() {
           onConsumer={setConsumer}
           onToggleFilters={() => setFiltersOpen((value) => !value)}
         />
-        <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />
+        {produceQuery.concepts.length === 0 && <SeasonBanner compact active={seasonFilter} onPick={pickSeason} />}
         {filtersActive && (
           <div className="active-filter-bar">
             <span>
@@ -1155,7 +1233,7 @@ export default function App() {
             <div className="list-controls">
             {renderSearch()}
             {renderExploreFilters()}
-            {surplusStripOpen && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
+            {surplusStripOpen && produceQuery.concepts.length === 0 && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
               <SurplusStrip
                 farms={surplusFarms}
                 noteFor={(farm) =>
@@ -1172,6 +1250,18 @@ export default function App() {
             )}
             </div>
             <div className="farm-list">
+              {produceQuery.concepts.length > 0 && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
+                <div className="produce-results-banner">
+                  <p>
+                    {t.produceResults(
+                      filteredFarms.length,
+                      visibleMarkets.length,
+                      produceSearchPhrase(produceQuery.concepts, lang),
+                    )}
+                  </p>
+                  {produceQuery.mentionsPeppers && <p className="produce-tip">{t.producePepperTip}</p>}
+                </div>
+              )}
               {consumer === 'mercados-hoy' ? (
                 visibleMarkets.length === 0 ? (
                   <p className="empty-list">{t.emptyMarkets}</p>
@@ -1182,6 +1272,11 @@ export default function App() {
                       market={market}
                       inRoute={routeIds.includes(marketRouteId(market.id))}
                       placeNote={locationFocus ? focusDistanceLabel(market, locationFocus, lang) : undefined}
+                      produceMatch={
+                        produceQuery.concepts.length > 0
+                          ? matchMarketProduce(market, produceSearchText, lang)
+                          : undefined
+                      }
                       onOpen={() => openFarm(market.id)}
                       onToggleRoute={() => toggleRoute(market.id)}
                     />
@@ -1203,8 +1298,9 @@ export default function App() {
                   ))
                 )
               ) : filteredFarms.length === 0 &&
-                !(locationFocus && (visibleMarkets.length > 0 || visiblePescaderias.length > 0)) &&
-                !(query.trim() && visiblePescaderias.length > 0) ? (
+                !(showMarketsInList && visibleMarkets.length > 0) &&
+                !(query.trim() && visiblePescaderias.length > 0) &&
+                !(locationFocus && visiblePescaderias.length > 0) ? (
                 <p className="empty-list">{favoritesOnly ? t.emptyFavorites : t.emptyFilters}</p>
               ) : (
                 <>
@@ -1220,6 +1316,10 @@ export default function App() {
                       origin={origin}
                       photo={listPhotos.get(farm.id)}
                       placeNote={locationFocus ? focusDistanceLabel(farm, locationFocus, lang) : undefined}
+                      produceMatch={
+                        produceQuery.concepts.length > 0 ? matchFarmProduce(farm, produceSearchText, lang) : undefined
+                      }
+                      produceQuery={produceQuery.concepts}
                       trust={trustForPlace(
                         farm.id,
                         liveSignals?.signalsByFarmId[farm.id],
@@ -1239,14 +1339,18 @@ export default function App() {
                       onToggleFavorite={() => toggleFavorite(farm.id)}
                     />
                   ))}
-                  {(locationFocus || query.trim()) &&
-                    consumer === 'todo' &&
-                    visibleMarkets.slice(0, locationFocus ? 6 : 4).map((market) => (
+                  {showMarketsInList &&
+                    visibleMarkets.map((market) => (
                       <MarketCard
                         key={market.id}
                         market={market}
                         inRoute={routeIds.includes(marketRouteId(market.id))}
                         placeNote={locationFocus ? focusDistanceLabel(market, locationFocus, lang) : undefined}
+                        produceMatch={
+                          produceQuery.concepts.length > 0
+                            ? matchMarketProduce(market, produceSearchText, lang)
+                            : undefined
+                        }
                         onOpen={() => openFarm(market.id)}
                         onToggleRoute={() => toggleRoute(market.id)}
                       />
@@ -1283,7 +1387,7 @@ export default function App() {
             <div className="floating-map-controls">
               {renderSearch()}
               {renderExploreFilters()}
-              {surplusStripOpen && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
+              {surplusStripOpen && produceQuery.concepts.length === 0 && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
                 <SurplusStrip
                   farms={surplusFarms}
                   noteFor={(farm) =>

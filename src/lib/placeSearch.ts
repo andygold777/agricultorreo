@@ -2,6 +2,7 @@ import type { Farm, FarmRegion, FarmersMarket, Lang, Pescaderia } from '../types
 import { FARMERS_MARKETS } from '../data/markets'
 import { PESCADERIA_LIST, pescaderiaHaystack } from '../data/pescaderias'
 import { farmHaystack } from './products'
+import { analyzeProduceQuery, matchFarmProduce, matchMarketProduce, queryHasProduce } from './produceSearch'
 import { haversineKm } from './geo'
 import { findPueblo, PR_PUEBLOS, type Pueblo } from './pueblos'
 import { fold } from './text'
@@ -222,7 +223,8 @@ export function autocompleteExplore(
 
   const catalog: CatalogSuggestion[] = []
   for (const farm of farms) {
-    if (matchesNeedle(farmHaystack(farm), needle)) {
+    const produceHit = queryHasProduce(query) && matchFarmProduce(farm, query, lang).matches
+    if (produceHit || matchesNeedle(farmHaystack(farm), needle)) {
       catalog.push({ kind: 'farm', id: farm.id, name: farm.name, municipality: farm.municipality })
     }
   }
@@ -230,7 +232,8 @@ export function autocompleteExplore(
     const haystack = fold(
       [market.name, market.nameEn, market.municipality, market.products.join(' '), market.productsEn.join(' ')].join(' '),
     )
-    if (matchesNeedle(haystack, needle)) {
+    const produceHit = queryHasProduce(query) && matchMarketProduce(market, query, lang).matches
+    if (produceHit || matchesNeedle(haystack, needle)) {
       catalog.push({
         kind: 'market',
         id: market.id,
@@ -300,6 +303,9 @@ export function focusDistanceLabel(
 export function marketMatchesQuery(market: FarmersMarket, query: string): boolean {
   const needle = fold(query)
   if (!needle) return true
+  if (queryHasProduce(query) || analyzeProduceQuery(query).leftover.length > 0) {
+    return matchMarketProduce(market, query).matches
+  }
   const haystack = fold(
     [market.name, market.nameEn, market.municipality, market.products.join(' '), market.productsEn.join(' ')].join(' '),
   )
@@ -312,5 +318,10 @@ export function pescaderiaMatchesQuery(item: Pescaderia, query: string): boolean
 
 export function queryMentionsPescaderia(query: string): boolean {
   const folded = fold(query)
-  return INTENT_PATTERNS[0].keys.some((key) => folded.includes(key)) || folded.includes('chillo') || folded.includes('mero')
+  return (
+    INTENT_PATTERNS[0].keys.some((key) => folded.includes(key)) ||
+    folded.includes('chillo') ||
+    folded.includes('mero') ||
+    analyzeProduceQuery(query).concepts.includes('pescado')
+  )
 }
