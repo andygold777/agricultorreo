@@ -1,8 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   Award,
+  BedDouble,
   Beef,
   Coffee,
+  Fish,
   Compass,
   Flower2,
   Footprints,
@@ -37,6 +39,8 @@ export const CONSUMER_ICONS: Record<ConsumerChip, LucideIcon> = {
   todo: Compass,
   'compra-semana': ShoppingBag,
   'mercados-hoy': ShoppingBasket,
+  pescaderias: Fish,
+  quedarse: BedDouble,
   excedente: Wheat,
   animales: Beef,
   'cafe-cacao': Coffee,
@@ -84,11 +88,13 @@ export const BADGE_ICONS = {
 export function Icon({
   icon: Glyph,
   size = 16,
+  strokeWidth = 1.5,
 }: {
   icon: LucideIcon
   size?: number
+  strokeWidth?: number
 }) {
-  return <Glyph size={size} strokeWidth={1.5} aria-hidden="true" />
+  return <Glyph size={size} strokeWidth={strokeWidth} aria-hidden="true" />
 }
 
 export { Heart, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Route, SlidersHorizontal, Sun }

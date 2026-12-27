@@ -7,7 +7,7 @@ import {
   type MapLayerMouseEvent,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import type { Farm, FarmerUpdate, FarmersMarket, UserOrigin } from '../types'
+import type { Farm, FarmerUpdate, FarmersMarket, Pescaderia, UserOrigin } from '../types'
 import { marketSchedule, marketStatus } from '../lib/marketHours'
 import { driveMinutesBetween, driveMinutesFromSanJuan } from '../lib/geo'
 import type { FarmPhotoInfo } from '../lib/farmPhotos'
@@ -50,6 +50,8 @@ interface FarmMapProps {
   livePulseIds: string[]
   farmerUpdates: FarmerUpdate[]
   markets: FarmersMarket[]
+  pescaderias: Pescaderia[]
+  focusPlace: { lat: number; lng: number; zoom: number; key: string } | null
   onSelectFarm: (id: string) => void
   onPreviewFarm?: (id: string) => void
   onToggleRoute: (id: string) => void
@@ -230,6 +232,21 @@ function marketPinElement(market: FarmersMarket, selected: boolean, pulse: boole
   return button
 }
 
+function pescaderiaPinElement(item: Pescaderia, selected: boolean, pulse: boolean, label: string): HTMLButtonElement {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = `pescaderia-pin${selected ? ' is-selected' : ''}${pulse ? ' has-live-pulse' : ''}`
+  button.dataset.pescaderiaId = item.id
+  button.setAttribute('aria-label', `${item.name} · ${item.municipality}`)
+  button.innerHTML =
+    '<span class="pescaderia-pin-badge" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></svg></span>'
+  const caption = document.createElement('span')
+  caption.className = 'photo-pin-label'
+  caption.textContent = label
+  button.append(caption)
+  return button
+}
+
 function clusterElement(count: number): HTMLButtonElement {
   const button = document.createElement('button')
   button.type = 'button'
@@ -261,6 +278,8 @@ export function FarmMap({
   livePulseIds,
   farmerUpdates,
   markets,
+  pescaderias,
+  focusPlace,
   onSelectFarm,
   onPreviewFarm,
   onToggleRoute,
@@ -286,6 +305,7 @@ export function FarmMap({
   const [zoneWeather, setZoneWeather] = useState<ZoneWeather[]>([])
   const previewFarm = farms.find((farm) => farm.id === previewId) ?? null
   const previewMarket = markets.find((market) => market.id === previewId) ?? null
+  const previewPescaderia = pescaderias.find((item) => item.id === previewId) ?? null
   const routeFarms = useMemo(
     () =>
       routeIds
@@ -395,11 +415,22 @@ export function FarmMap({
     if (selectedId) {
       const farm = farms.find((item) => item.id === selectedId)
       const market = markets.find((item) => item.id === selectedId)
-      const target = farm ?? market
+      const pescaderia = pescaderias.find((item) => item.id === selectedId)
+      const target = farm ?? market ?? pescaderia
       if (!target) return
       map.flyTo({
         center: [target.lng, target.lat],
         zoom: FARM_ZOOM,
+        pitch: terrainOn ? FARM_PITCH : 0,
+        duration: FLY_MS,
+        essential: true,
+      })
+      return
+    }
+    if (focusPlace) {
+      map.flyTo({
+        center: [focusPlace.lng, focusPlace.lat],
+        zoom: focusPlace.zoom,
         pitch: terrainOn ? FARM_PITCH : 0,
         duration: FLY_MS,
         essential: true,
@@ -422,7 +453,7 @@ export function FarmMap({
         },
       )
     }
-  }, [farms, markets, panelOpen, ready, routeFarms, selectedId, terrainOn])
+  }, [farms, focusPlace, markets, panelOpen, pescaderias, ready, routeFarms, selectedId, terrainOn])
 
   useEffect(() => {
     const map = mapRef.current
@@ -431,7 +462,7 @@ export function FarmMap({
     markersRef.current = []
 
     const routeSet = new Set(routeIds)
-    const farmPins = farms.filter((farm) => !farm.id.startsWith('mkt:'))
+    const farmPins = farms.filter((farm) => !farm.id.startsWith('mkt:') && !farm.id.startsWith('pes:'))
     const pinned = farmPins.filter((farm) => routeSet.has(farm.id) || farm.id === selectedId)
     const rest = farmPins.filter((farm) => !routeSet.has(farm.id) && farm.id !== selectedId)
     const items = clusterFarms(map, rest)
@@ -568,6 +599,28 @@ export function FarmMap({
       addMarker(market.lng, market.lat, element)
     }
 
+    for (const item of pescaderias) {
+      const element = pescaderiaPinElement(
+        item,
+        item.id === selectedId,
+        livePulseIds.includes(item.id),
+        `${item.name} · ${item.municipality}`,
+      )
+      element.addEventListener('click', (event) => {
+        event.stopPropagation()
+        previewIdRef.current = item.id
+        setPreviewId(item.id)
+        map.flyTo({
+          center: [item.lng, item.lat],
+          zoom: FARM_ZOOM,
+          pitch: terrainOn ? FARM_PITCH : 0,
+          duration: FLY_MS,
+          essential: true,
+        })
+      })
+      addMarker(item.lng, item.lat, element)
+    }
+
     if (origin) {
       const body = document.createElement('div')
       body.className = 'origin-pin-maplibre'
@@ -588,6 +641,7 @@ export function FarmMap({
     pulseFarmIds,
     livePulseIds,
     markets,
+    pescaderias,
     lang,
     ready,
     routeIds,
@@ -908,7 +962,21 @@ export function FarmMap({
           <span>{radarLabel}</span>
         </div>
       )}
-      {previewMarket && (
+      {previewPescaderia && (
+        <article className="map-preview-card glass-preview">
+          <strong>{previewPescaderia.name}</strong>
+          <span>
+            {previewPescaderia.municipality} · {previewPescaderia.region}
+          </span>
+          <span>{lang === 'en' ? previewPescaderia.scheduleTextEn : previewPescaderia.scheduleText}</span>
+          <div className="map-preview-actions">
+            <button type="button" className="btn btn-maps" onClick={() => onSelectFarm(previewPescaderia.id)}>
+              {t.viewPescaderiaFull}
+            </button>
+          </div>
+        </article>
+      )}
+      {previewMarket && !previewPescaderia && (
         <article className="map-preview-card glass-preview">
           <strong>{lang === 'en' ? previewMarket.nameEn : previewMarket.name}</strong>
           <span>
@@ -922,7 +990,7 @@ export function FarmMap({
           </div>
         </article>
       )}
-      {previewFarm && !previewMarket && (
+      {previewFarm && !previewMarket && !previewPescaderia && (
         <article className="map-preview-card glass-preview">
           {previewPhoto && <img src={previewPhoto.src} alt="" />}
           <strong>{previewFarm.name}</strong>

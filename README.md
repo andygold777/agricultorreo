@@ -11,7 +11,8 @@ Mapa bilingüe y map-first de fincas visitables en Puerto Rico. Descubre agricul
 - Barra de experiencias y cosechas: animales, carreta, tours, cosecha, jardines, almuerzo, talleres, café, cacao, quesos, miel y cajas
 - Filtros de región, tipo, tamaño, orgánico, hidropónico, apto para niños y cerca de San Juan
 - Tiempo estimado de manejo desde San Juan en cada finca
-- 84 fincas reales, contacto directo, favoritas, Cerca de mí y lista de compra del chinchorreo
+- Fincas reales con el conteo tomado del catálogo, contacto directo, favoritas, Cerca de mí y lista de compra del chinchorreo
+- Estadías nocturnas en finca, villas pesqueras y pescaderías verificadas, y búsqueda por pueblo o región
 - Instalable como app en la pantalla de inicio
 - Fotos de finca con carga diferida y respaldo visual si la imagen no carga
 - Pasaporte de Agricultorreo con check-in, sellos, insignias y postal PNG para compartir

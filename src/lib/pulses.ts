@@ -5,7 +5,8 @@ const TAGS: PulseTag[] = ['open', 'harvest', 'ath', 'closed', 'low_car', 'needs_
 
 export function normalizePulse(raw: Partial<CommunityPulse> | null | undefined): CommunityPulse | null {
   if (!raw || typeof raw.id !== 'string' || typeof raw.placeId !== 'string') return null
-  const placeType = raw.placeType === 'market' ? 'market' : 'farm'
+  const placeType =
+    raw.placeType === 'market' || raw.placeType === 'pescaderia' ? raw.placeType : 'farm'
   return {
     id: raw.id,
     placeId: raw.placeId,

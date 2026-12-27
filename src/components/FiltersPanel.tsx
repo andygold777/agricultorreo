@@ -27,6 +27,7 @@ interface FiltersPanelProps {
   seasonFilter: SeasonItemId | 'all' | null
   bestWeatherOnly: boolean
   openNowOnly: boolean
+  overnightOnly: boolean
   onCategory: (value: CategoryFilter) => void
   onRegion: (value: RegionFilter) => void
   onSize: (value: SizeFilter) => void
@@ -39,6 +40,7 @@ interface FiltersPanelProps {
   onSeason: (value: SeasonItemId | 'all' | null) => void
   onBestWeather: (value: boolean) => void
   onOpenNow: (value: boolean) => void
+  onOvernightOnly: (value: boolean) => void
   onBuildFavoritesRoute: () => void
   onClose: () => void
 }
@@ -60,6 +62,7 @@ export function FiltersPanel({
   seasonFilter,
   bestWeatherOnly,
   openNowOnly,
+  overnightOnly,
   onCategory,
   onRegion,
   onSize,
@@ -72,6 +75,7 @@ export function FiltersPanel({
   onSeason,
   onBestWeather,
   onOpenNow,
+  onOvernightOnly,
   onBuildFavoritesRoute,
   onClose,
 }: FiltersPanelProps) {
@@ -105,6 +109,13 @@ export function FiltersPanel({
           onClick={() => onOpenNow(!openNowOnly)}
         >
           {t.openNow}
+        </button>
+        <button
+          type="button"
+          className={`pill${overnightOnly ? ' is-on' : ''}`}
+          onClick={() => onOvernightOnly(!overnightOnly)}
+        >
+          {t.stayOvernight}
         </button>
         <button
           type="button"

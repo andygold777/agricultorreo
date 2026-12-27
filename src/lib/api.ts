@@ -245,7 +245,7 @@ export async function fetchLiveStatus(): Promise<LiveStatusPayload | null> {
 
 export async function postPulse(body: {
   placeId: string
-  placeType: 'farm' | 'market'
+  placeType: 'farm' | 'market' | 'pescaderia'
   tags: PulseTag[]
 }): Promise<CommunityPulse | null> {
   const payload = await request<{ pulse?: CommunityPulse }>('/api/pulse', {

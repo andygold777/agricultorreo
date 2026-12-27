@@ -2,8 +2,19 @@ import { readFileSync } from 'node:fs'
 
 const farms = JSON.parse(readFileSync(new URL('../src/data/fincas.json', import.meta.url), 'utf8'))
 
-if (farms.length !== 84) {
-  throw new Error(`Expected 84 farms, got ${farms.length}`)
+if (farms.length < 102) {
+  throw new Error(`Expected at least 102 farms, got ${farms.length}`)
+}
+
+const overnight = farms.filter((farm) => farm.overnightStay)
+if (overnight.length < 21) {
+  throw new Error(`Expected at least 21 overnight farm stays, got ${overnight.length}`)
+}
+for (const id of ['hacienda-pomarrosa', 'hacienda-moraica', 'sandra-farms', 'hacienda-prosperidad-jayuya']) {
+  const farm = farms.find((item) => item.id === id)
+  if (!farm?.overnightStay || !farm.bookingUrl || !farm.lodgingType) {
+    throw new Error(`Missing lodging fields on ${id}`)
+  }
 }
 
 const regions = new Set(farms.map((farm) => farm.region))
@@ -17,8 +28,8 @@ for (const category of ['comprar', 'entretenimiento', 'ambos']) {
 }
 
 const municipalities = new Set(farms.map((farm) => farm.municipality))
-if (municipalities.size !== 43) {
-  throw new Error(`Expected 43 municipalities, got ${municipalities.size}`)
+if (municipalities.size < 43) {
+  throw new Error(`Expected at least 43 municipalities, got ${municipalities.size}`)
 }
 
 function mapsUrl(params) {

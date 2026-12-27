@@ -153,6 +153,12 @@ export function FarmDetail({
             {farm.municipality} · {driveLabel}
           </p>
           <div className="tag-row">
+            {farm.overnightStay && (
+              <span className="stay-badge">
+                {t.overnightBadge}
+                {farm.lodgingType ? ` · ${farm.lodgingType}` : ''}
+              </span>
+            )}
             <TrustBadge view={trust} />
             {surplus && <span className="surplus-badge">{t.surplusBadge}</span>}
           </div>
@@ -169,6 +175,11 @@ export function FarmDetail({
         <button type="button" className={`btn ${inRoute ? 'btn-onroute' : 'btn-route'}`} onClick={onToggleRoute}>
           {inRoute ? t.inMyRoute : t.addToMyRoute}
         </button>
+        {farm.overnightStay && farm.bookingUrl && (
+          <a className="btn btn-stay" href={farm.bookingUrl} target="_blank" rel="noreferrer">
+            {t.viewStayBook}
+          </a>
+        )}
         {phoneDigits ? (
           <button type="button" className="btn btn-whatsapp" onClick={() => setReserveOpen(true)}>
             {t.reserveCta}
@@ -191,6 +202,19 @@ export function FarmDetail({
       )}
 
       <PulseCard placeId={farm.id} pulses={pulses} onConfirm={onPulse} />
+
+      {farm.overnightStay && (
+        <section className="detail-block stay-detail">
+          <h3>{t.overnightBadge}</h3>
+          {farm.lodgingType && <p className="stay-type">{farm.lodgingType}</p>}
+          <p>{lang === 'en' ? farm.lodgingDescriptionEn || farm.lodgingDescription : farm.lodgingDescription}</p>
+          {farm.bookingUrl && (
+            <a className="btn btn-stay" href={farm.bookingUrl} target="_blank" rel="noreferrer">
+              {t.viewStayBook}
+            </a>
+          )}
+        </section>
+      )}
 
       <section className="farm-story" aria-labelledby="farm-story-title">
         <h3 id="farm-story-title">{t.farmStoryTitle}</h3>

@@ -7,11 +7,12 @@ import { Store } from 'lucide-react'
 interface MarketCardProps {
   market: FarmersMarket
   inRoute: boolean
+  placeNote?: string
   onOpen: () => void
   onToggleRoute: () => void
 }
 
-export function MarketCard({ market, inRoute, onOpen, onToggleRoute }: MarketCardProps) {
+export function MarketCard({ market, inRoute, placeNote, onOpen, onToggleRoute }: MarketCardProps) {
   const { t, lang } = useI18n()
   const status = marketStatus(market, lang)
   return (
@@ -23,6 +24,7 @@ export function MarketCard({ market, inRoute, onOpen, onToggleRoute }: MarketCar
         <h3>{lang === 'en' ? market.nameEn : market.name}</h3>
         <p className="farm-place">
           {market.municipality} · {market.region}
+          {placeNote ? ` · ${placeNote}` : ''}
         </p>
         <p className={`market-status is-${status.kind}`}>{status.label}</p>
         <p className="farm-card-blurb">{marketSchedule(market, lang)}</p>

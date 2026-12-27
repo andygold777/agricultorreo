@@ -143,6 +143,10 @@ export function farmHaystack(farm: Farm): string {
       farm.whatToDo,
       farm.reservationNote ?? '',
       farm.specialties.join(' '),
+      farm.overnightStay ? 'estadia nocturna quedarse a dormir overnight stay hospedaje' : '',
+      farm.lodgingType ?? '',
+      farm.lodgingDescription ?? '',
+      farm.lodgingDescriptionEn ?? '',
     ].join(' '),
   )
 }

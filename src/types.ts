@@ -46,6 +46,11 @@ export interface Farm {
   source?: string
   custom?: boolean
   activities: ActivityId[]
+  overnightStay?: boolean
+  lodgingType?: string
+  lodgingDescription?: string
+  lodgingDescriptionEn?: string
+  bookingUrl?: string
 }
 
 export type PracticalTagId =
@@ -120,7 +125,7 @@ export type PulseTag = 'open' | 'harvest' | 'ath' | 'closed' | 'low_car' | 'need
 export interface CommunityPulse {
   id: string
   placeId: string
-  placeType: 'farm' | 'market'
+  placeType: 'farm' | 'market' | 'pescaderia'
   tags: PulseTag[]
   createdAt: string
 }
@@ -154,6 +159,25 @@ export interface FarmersMarket {
   website?: string
   social?: string
   source: string
+}
+
+export interface Pescaderia {
+  id: string
+  name: string
+  municipality: string
+  region: FarmRegion
+  lat: number
+  lng: number
+  address: string
+  scheduleText: string
+  scheduleTextEn: string
+  phone: string
+  website: string
+  instagram: string
+  products: string[]
+  highlights: string
+  highlightsEn: string
+  sourceUrl: string
 }
 
 export interface FieldAlbumItem {
@@ -290,6 +314,8 @@ export type ConsumerChip =
   | 'todo'
   | 'compra-semana'
   | 'mercados-hoy'
+  | 'pescaderias'
+  | 'quedarse'
   | 'excedente'
   | 'animales'
   | 'cafe-cacao'

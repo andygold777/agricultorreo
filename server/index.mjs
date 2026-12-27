@@ -12,9 +12,36 @@ const apiOnly = process.env.AGRI_API_ONLY === '1'
 function baseFarmCount() {
   try {
     const farms = JSON.parse(readFileSync(join(ROOT, 'src/data/fincas.json'), 'utf8'))
-    return Array.isArray(farms) ? farms.length : 84
+    return Array.isArray(farms) ? farms.length : 0
   } catch {
-    return 84
+    return 0
+  }
+}
+
+function catalogTownCount() {
+  try {
+    const farms = JSON.parse(readFileSync(join(ROOT, 'src/data/fincas.json'), 'utf8'))
+    return Array.isArray(farms) ? new Set(farms.map((farm) => farm.municipality)).size : 0
+  } catch {
+    return 0
+  }
+}
+
+function marketCount() {
+  try {
+    const source = readFileSync(join(ROOT, 'src/data/markets.ts'), 'utf8')
+    return (source.match(/id: 'mercado-/g) || []).length
+  } catch {
+    return 0
+  }
+}
+
+function pescaderiaCount() {
+  try {
+    const items = JSON.parse(readFileSync(join(ROOT, 'src/data/pescaderias.json'), 'utf8'))
+    return Array.isArray(items) ? items.length : 0
+  } catch {
+    return 0
   }
 }
 
@@ -47,7 +74,14 @@ function digits(value) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, farms: totalFarmCount(), service: 'agricultorreo' })
+  res.json({
+    ok: true,
+    farms: totalFarmCount(),
+    markets: marketCount(),
+    pescaderias: pescaderiaCount(),
+    towns: catalogTownCount(),
+    service: 'agricultorreo',
+  })
 })
 
 app.get('/api/farms', (_req, res) => {
@@ -320,6 +354,10 @@ function liveStatusPayload(store) {
     : {}
   return {
     updatedAt: store.liveSignals?.updatedAt || seed.updatedAt || new Date().toISOString(),
+    farms: totalFarmCount(),
+    markets: marketCount(),
+    pescaderias: pescaderiaCount(),
+    towns: catalogTownCount(),
     signalsByFarmId: { ...(seed.signalsByFarmId ?? {}), ...stored },
     pulses: [...(store.pulses ?? [])].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
     farmerUpdates: [...(store.farmerUpdates ?? [])].sort((a, b) =>
@@ -343,7 +381,8 @@ app.get('/api/live-status', (_req, res) => {
 app.post('/api/pulse', (req, res) => {
   const body = req.body ?? {}
   const placeId = clean(body.placeId, 80)
-  const placeType = body.placeType === 'market' ? 'market' : 'farm'
+  const placeType =
+    body.placeType === 'market' || body.placeType === 'pescaderia' ? body.placeType : 'farm'
   if (!placeId) {
     res.status(400).json({ error: 'placeId is required' })
     return
@@ -409,7 +448,9 @@ app.get('/api/stats', (_req, res) => {
     harvestUpdates: store.harvestUpdates.length,
     events: store.events.length,
     farms: baseFarmCount() + store.farms.length,
-    towns: 43,
+    towns: catalogTownCount(),
+    markets: marketCount(),
+    pescaderias: pescaderiaCount(),
   })
 })
 

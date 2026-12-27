@@ -12,9 +12,11 @@ export function telHref(phone?: string): string | null {
   return digits ? `tel:+1${digits}` : null
 }
 
-export function whatsappHref(phone?: string): string | null {
+export function whatsappHref(phone?: string, text?: string): string | null {
   const digits = extractPhoneDigits(phone)
-  return digits ? `https://wa.me/1${digits}` : null
+  if (!digits) return null
+  const base = `https://wa.me/1${digits}`
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base
 }
 
 export function cleanText(value?: string | null): string | undefined {

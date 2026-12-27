@@ -7,6 +7,9 @@ import { FarmDetail } from './components/FarmDetail'
 import { FarmMap } from './components/FarmMap'
 import { MarketCard } from './components/MarketCard'
 import { MarketDetail } from './components/MarketDetail'
+import { PescaderiaCard } from './components/PescaderiaCard'
+import { PescaderiaDetail } from './components/PescaderiaDetail'
+import { PlaceSearch } from './components/PlaceSearch'
 import { SurplusStrip } from './components/SurplusStrip'
 import { FarmerPortal } from './components/FarmerPortal'
 import { FiltersPanel } from './components/FiltersPanel'
@@ -28,6 +31,24 @@ import {
   marketRouteId,
   parseMarketRouteId,
 } from './data/markets'
+import {
+  PESCADERIA_LIST,
+  isPescaderiaRouteStop,
+  parsePescaderiaRouteId,
+  pescaderiaAsRouteStop,
+  pescaderiaById,
+  pescaderiaRouteId,
+} from './data/pescaderias'
+import {
+  focusDistanceLabel,
+  marketMatchesQuery,
+  parseExploreQuery,
+  pescaderiaMatchesQuery,
+  queryMentionsPescaderia,
+  rankByFocus,
+  type CatalogSuggestion,
+  type LocationFocus,
+} from './lib/placeSearch'
 import { farmHasSurplus, farmSurplus } from './lib/surplus'
 import { fetchLiveSignalsFile, trustForPlace } from './lib/liveSignals'
 import { livePulsePlaceIds, mergePulses, saveLocalPulse } from './lib/pulses'
@@ -86,8 +107,7 @@ import {
 } from './lib/passport'
 import { suggestedShoppingItems } from './lib/products'
 import { fold } from './lib/text'
-import { Icon, MODE_ICONS, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Sun } from './components/icons'
-import { Search } from 'lucide-react'
+import { Icon, MODE_ICONS, Moon, PanelLeftClose, PanelLeftOpen, Sun } from './components/icons'
 import { createCustomShoppingItem } from './lib/shopping'
 import {
   loadCustomFarms,
@@ -171,6 +191,9 @@ export default function App() {
   const [apiOnline, setApiOnline] = useState(false)
   const [communityVisits, setCommunityVisits] = useState(0)
   const [query, setQuery] = useState('')
+  const [locationFocus, setLocationFocus] = useState<LocationFocus | null>(null)
+  const [locationKeyword, setLocationKeyword] = useState('')
+  const [mapFocus, setMapFocus] = useState<{ lat: number; lng: number; zoom: number; key: string } | null>(null)
   const [category, setCategory] = useState<CategoryFilter>('todas')
   const [region, setRegion] = useState<RegionFilter>('toda')
   const [size, setSize] = useState<SizeFilter>('todas')
@@ -230,7 +253,7 @@ export default function App() {
   const farmTownCount = towns.length
   const filteredFarms = useMemo(() => {
     const matched = filterFarms(allFarms, {
-      query,
+      query: locationFocus ? locationKeyword : query,
       category,
       region,
       size,
@@ -261,20 +284,24 @@ export default function App() {
         ? openFiltered.filter((farm) =>
             farmHasSurplus(farm, latestFarmerUpdate(farmerUpdates, farm.id), liveSignals?.signalsByFarmId[farm.id]),
           )
-        : consumer === 'mercados-hoy'
+        : consumer === 'mercados-hoy' || consumer === 'pescaderias'
           ? []
           : openFiltered
-    if (!bestWeatherOnly) return surplusFiltered
-    const visitable = surplusFiltered
+    const located = locationFocus ? rankByFocus(surplusFiltered, locationFocus) : surplusFiltered
+    if (!bestWeatherOnly) return located
+    const visitable = located
     if (zoneWeather.length === 0) return visitable
     const scored = visitable
       .map((farm) => ({ farm, score: farmWeatherScore(farm, zoneWeather) }))
       .sort((a, b) => a.score - b.score)
     const cutoff = scored[Math.min(scored.length - 1, Math.max(4, Math.ceil(scored.length * 0.35)))]?.score ?? 99
-    return scored.filter((item) => item.score <= cutoff).map((item) => item.farm)
+    const weatherFarms = scored.filter((item) => item.score <= cutoff).map((item) => item.farm)
+    return locationFocus ? rankByFocus(weatherFarms, locationFocus) : weatherFarms
   }, [
     allFarms,
     query,
+    locationFocus,
+    locationKeyword,
     category,
     region,
     size,
@@ -294,11 +321,14 @@ export default function App() {
     farmerUpdates,
     zoneWeather,
     liveSignals,
+    locationFocus,
+    locationKeyword,
   ])
   const listPhotos = useMemo(() => assignFarmPhotos(filteredFarms), [filteredFarms])
   const catalogPhotos = useMemo(() => assignFarmPhotos(allFarms), [allFarms])
   const selectedFarm = allFarms.find((farm) => farm.id === selectedId) ?? null
   const selectedMarket = selectedId ? marketById(selectedId) ?? null : null
+  const selectedPescaderia = selectedId ? pescaderiaById(selectedId) ?? null : null
   const routeFarms = useMemo(() => {
     return routeIds
       .map((id) => {
@@ -306,6 +336,11 @@ export default function App() {
         if (marketId) {
           const market = marketById(marketId)
           return market ? marketAsRouteStop(market) : null
+        }
+        const pescaderiaId = parsePescaderiaRouteId(id)
+        if (pescaderiaId) {
+          const item = pescaderiaById(pescaderiaId)
+          return item ? pescaderiaAsRouteStop(item) : null
         }
         return allFarms.find((farm) => farm.id === id) ?? null
       })
@@ -320,7 +355,10 @@ export default function App() {
     }
     return [...visible.values()]
   }, [allFarms, filteredFarms, routeFarms, selectedId])
-  const shoppingFarms = useMemo(() => routeFarms.filter((farm) => !isMarketRouteStop(farm.id)), [routeFarms])
+  const shoppingFarms = useMemo(
+    () => routeFarms.filter((farm) => !isMarketRouteStop(farm.id) && !isPescaderiaRouteStop(farm.id)),
+    [routeFarms],
+  )
   const shoppingItems = useMemo(() => {
     const suggestions = suggestedShoppingItems(shoppingFarms).map((item) => ({
       ...item,
@@ -329,18 +367,36 @@ export default function App() {
     return [...suggestions, ...customShoppingItems]
   }, [shoppingFarms, checkedShoppingIds, customShoppingItems])
   const visibleMarkets = useMemo(() => {
-    const needle = fold(query)
-    return FARMERS_MARKETS.filter((market) => {
+    const matched = FARMERS_MARKETS.filter((market) => {
       if (region !== 'toda' && market.region !== region) return false
       if (townFilter && fold(market.municipality) !== fold(townFilter)) return false
-      if (!needle) return true
-      const haystack = fold(
-        [market.name, market.nameEn, market.municipality, market.products.join(' '), market.productsEn.join(' ')].join(' '),
-      )
-      return haystack.includes(needle)
+      if (locationFocus) return true
+      return marketMatchesQuery(market, query)
     })
-  }, [query, region, townFilter])
-  const showMarketsOnMap = consumer === 'todo' || consumer === 'mercados-hoy'
+    return locationFocus ? rankByFocus(matched, locationFocus) : matched
+  }, [locationFocus, query, region, townFilter])
+  const visiblePescaderias = useMemo(() => {
+    const keyword = locationFocus ? locationKeyword : query
+    const matched = PESCADERIA_LIST.filter((item) => {
+      if (region !== 'toda' && item.region !== region) return false
+      if (townFilter && fold(item.municipality) !== fold(townFilter)) return false
+      if (locationFocus) {
+        if (!keyword) return true
+        return pescaderiaMatchesQuery(item, keyword) || queryMentionsPescaderia(keyword)
+      }
+      if (!query.trim()) return consumer === 'pescaderias'
+      return pescaderiaMatchesQuery(item, query)
+    })
+    return locationFocus ? rankByFocus(matched, locationFocus) : matched
+  }, [consumer, locationFocus, locationKeyword, query, region, townFilter])
+  const showMarketsOnMap =
+    consumer === 'todo' || consumer === 'mercados-hoy' || Boolean(locationFocus) || Boolean(query.trim())
+  const showPescaderiasOnMap =
+    consumer === 'pescaderias' ||
+    Boolean(locationFocus) ||
+    queryMentionsPescaderia(query) ||
+    Boolean(selectedPescaderia) ||
+    (Boolean(query.trim()) && visiblePescaderias.length > 0)
   const surplusFarms = useMemo(
     () =>
       allFarms.filter((farm) =>
@@ -364,6 +420,7 @@ export default function App() {
     openNowOnly,
     consumer !== 'todo',
     Boolean(query.trim()),
+    Boolean(locationFocus),
   ].filter(Boolean).length
 
   const filtersActive = activeFilterCount > 0
@@ -499,7 +556,11 @@ export default function App() {
   }, [activePlanSlug, allFarms, routeIds])
 
   function toggleRoute(id: string) {
-    const routeId = marketById(id) ? marketRouteId(id) : id
+    const routeId = marketById(id)
+      ? marketRouteId(id)
+      : pescaderiaById(id)
+        ? pescaderiaRouteId(id)
+        : id
     setRouteIds((current) =>
       current.includes(routeId) ? current.filter((item) => item !== routeId) : [...current, routeId],
     )
@@ -514,8 +575,9 @@ export default function App() {
 
   function openFarm(id: string) {
     const marketId = parseMarketRouteId(id) ?? (marketById(id) ? id : null)
+    const pescaderiaId = parsePescaderiaRouteId(id) ?? (pescaderiaById(id) ? id : null)
     setDetailReturnView(mobileView)
-    setSelectedId(marketId ?? id)
+    setSelectedId(marketId ?? pescaderiaId ?? id)
     setMode('explorar')
     setMobileView('mapa')
   }
@@ -608,6 +670,9 @@ export default function App() {
 
   function clearFilters() {
     setQuery('')
+    setLocationFocus(null)
+    setLocationKeyword('')
+    setMapFocus(null)
     setConsumer('todo')
     setHarvest(null)
     setTag(null)
@@ -734,7 +799,7 @@ export default function App() {
     setVisitCounts((current) => ({ ...current, [farm.id]: feed.visits }))
   }
 
-  async function handlePulse(placeId: string, placeType: 'farm' | 'market', tags: PulseTag[]) {
+  async function handlePulse(placeId: string, placeType: 'farm' | 'market' | 'pescaderia', tags: PulseTag[]) {
     const localPulse: CommunityPulse = {
       id: `local-pulse-${Date.now()}`,
       placeId,
@@ -815,6 +880,12 @@ export default function App() {
     setMode(next)
     setSelectedId(null)
     setFiltersOpen(false)
+    if (next === 'explorar') setMobileView('mapa')
+  }
+
+  function returnToExploreMap() {
+    switchMode('explorar')
+    setMobileView('mapa')
   }
 
   function openAddFarm(municipality = '') {
@@ -823,35 +894,70 @@ export default function App() {
     setPickingLocation(false)
   }
 
+  function applyLocationFocus(focus: LocationFocus, keyword = '', intent = parseExploreQuery(query).intent) {
+    setLocationFocus(focus)
+    setLocationKeyword(keyword)
+    setQuery(focus.name)
+    setTownFilter(null)
+    setMapFocus({
+      lat: focus.lat,
+      lng: focus.lng,
+      zoom: focus.kind === 'region' ? 8.3 : 10.5,
+      key: `${focus.kind}:${focus.name}:${Date.now()}`,
+    })
+    if (intent === 'dormir') setConsumer('quedarse')
+    if (intent === 'pescaderia') setConsumer('pescaderias')
+    if (intent === 'mercado') setConsumer('mercados-hoy')
+    if (intent === 'cafe' && !keyword) setLocationKeyword('cafe')
+    setMode('explorar')
+    setMobileView('mapa')
+    setSelectedId(null)
+  }
+
+  function submitSearch() {
+    const parsed = parseExploreQuery(query)
+    if (parsed.place) {
+      applyLocationFocus(parsed.place, parsed.keyword, parsed.intent)
+      return
+    }
+    if (parsed.intent === 'pescaderia') setConsumer('pescaderias')
+    if (parsed.intent === 'dormir') setConsumer('quedarse')
+    if (parsed.intent === 'mercado') setConsumer('mercados-hoy')
+    setMode('explorar')
+  }
+
+  function pickCatalogSuggestion(item: CatalogSuggestion) {
+    setQuery(item.name)
+    setLocationFocus(null)
+    setLocationKeyword('')
+    openFarm(item.id)
+  }
+
   function renderSearch() {
     return (
-      <label className="search-wrap top-search">
-        <span className="sr-only">{t.searchPlaceholder}</span>
-        <span className="search-icon" aria-hidden="true">
-          <Search size={16} strokeWidth={1.5} />
-        </span>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setMode('explorar')
-          }}
-          placeholder={t.searchPlaceholder}
-        />
-        <button
-          type="button"
-          className="search-near"
-          onClick={requestNearMe}
-          disabled={locating}
-        >
-          {locating ? t.locating : (
-            <>
-              <Navigation size={14} strokeWidth={1.5} aria-hidden="true" /> {t.nearMe}
-            </>
-          )}
-        </button>
-      </label>
+      <PlaceSearch
+        query={query}
+        farms={allFarms}
+        locating={locating}
+        locationFocus={locationFocus}
+        onQuery={(value) => {
+          setQuery(value)
+          setLocationFocus(null)
+          setLocationKeyword('')
+          setMapFocus(null)
+          setMode('explorar')
+        }}
+        onPickPlace={(focus) => applyLocationFocus(focus, parseExploreQuery(query).keyword, parseExploreQuery(query).intent)}
+        onPickCatalog={pickCatalogSuggestion}
+        onSubmit={submitSearch}
+        onClearLocation={() => {
+          setLocationFocus(null)
+          setLocationKeyword('')
+          setMapFocus(null)
+          setQuery('')
+        }}
+        onNearMe={requestNearMe}
+      />
     )
   }
 
@@ -871,7 +977,9 @@ export default function App() {
             <span>
               {consumer === 'mercados-hoy'
                 ? t.showingMarkets(visibleMarkets.length, FARMERS_MARKETS.length)
-                : t.showingFarms(filteredFarms.length, allFarms.length)}
+                : consumer === 'pescaderias'
+                  ? t.showingPescaderias(visiblePescaderias.length, PESCADERIA_LIST.length)
+                  : t.showingFarms(filteredFarms.length, allFarms.length)}
             </span>
             <button type="button" className="text-link" onClick={clearFilters}>
               {t.clearNow}
@@ -894,6 +1002,7 @@ export default function App() {
             seasonFilter={seasonFilter}
             bestWeatherOnly={bestWeatherOnly}
             openNowOnly={openNowOnly}
+            overnightOnly={consumer === 'quedarse'}
             onCategory={setCategory}
             onRegion={setRegion}
             onSize={setSize}
@@ -906,6 +1015,7 @@ export default function App() {
             onSeason={setSeasonFilter}
             onBestWeather={setBestWeatherOnly}
             onOpenNow={setOpenNowOnly}
+            onOvernightOnly={(value) => setConsumer(value ? 'quedarse' : 'todo')}
             onBuildFavoritesRoute={() => applySuggested(favoriteIds)}
             onClose={() => setFiltersOpen(false)}
           />
@@ -918,7 +1028,15 @@ export default function App() {
     <div className={`app-shell mode-${mode}`}>
       <div className="chrome">
         <header className="topbar">
-          <p className="brand-mark">Agricultorreo</p>
+          <button
+            type="button"
+            className="brand-mark"
+            onClick={() => {
+              if (window.innerWidth < 921) returnToExploreMap()
+            }}
+          >
+            Agricultorreo
+          </button>
           <nav className="mode-nav" aria-label={t.modeExplore}>
             {MODES.map((item) => (
               <button
@@ -986,9 +1104,14 @@ export default function App() {
             </button>
           </div>
         </header>
+        {mode !== 'explorar' && (
+          <button type="button" className="mobile-back-explore" onClick={returnToExploreMap}>
+            {t.backToExploreMap}
+          </button>
+        )}
       </div>
 
-      {mode === 'explorar' && !selectedFarm && !selectedMarket && (
+      {mode === 'explorar' && !selectedFarm && !selectedMarket && !selectedPescaderia && (
         <div className="mobile-switch" role="tablist" aria-label={t.map}>
           <button
             type="button"
@@ -1032,7 +1155,7 @@ export default function App() {
             <div className="list-controls">
             {renderSearch()}
             {renderExploreFilters()}
-            {surplusStripOpen && consumer !== 'mercados-hoy' && (
+            {surplusStripOpen && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
               <SurplusStrip
                 farms={surplusFarms}
                 noteFor={(farm) =>
@@ -1058,44 +1181,89 @@ export default function App() {
                       key={market.id}
                       market={market}
                       inRoute={routeIds.includes(marketRouteId(market.id))}
+                      placeNote={locationFocus ? focusDistanceLabel(market, locationFocus, lang) : undefined}
                       onOpen={() => openFarm(market.id)}
                       onToggleRoute={() => toggleRoute(market.id)}
                     />
                   ))
                 )
-              ) : filteredFarms.length === 0 ? (
+              ) : consumer === 'pescaderias' ? (
+                visiblePescaderias.length === 0 ? (
+                  <p className="empty-list">{t.emptyPescaderias}</p>
+                ) : (
+                  visiblePescaderias.map((item) => (
+                    <PescaderiaCard
+                      key={item.id}
+                      item={item}
+                      inRoute={routeIds.includes(pescaderiaRouteId(item.id))}
+                      placeNote={locationFocus ? focusDistanceLabel(item, locationFocus, lang) : undefined}
+                      onOpen={() => openFarm(item.id)}
+                      onToggleRoute={() => toggleRoute(item.id)}
+                    />
+                  ))
+                )
+              ) : filteredFarms.length === 0 &&
+                !(locationFocus && (visibleMarkets.length > 0 || visiblePescaderias.length > 0)) &&
+                !(query.trim() && visiblePescaderias.length > 0) ? (
                 <p className="empty-list">{favoritesOnly ? t.emptyFavorites : t.emptyFilters}</p>
               ) : (
-                filteredFarms.map((farm) => (
-                  <FarmCard
-                    key={farm.id}
-                    farm={farm}
-                    selected={farm.id === selectedId}
-                    inRoute={routeIds.includes(farm.id)}
-                    favorite={favoriteIds.includes(farm.id)}
-                    visited={checkIns.some((item) => item.farmId === farm.id)}
-                    visitCount={visitCounts[farm.id] ?? 0}
-                    origin={origin}
-                    photo={listPhotos.get(farm.id)}
-                    trust={trustForPlace(
-                      farm.id,
-                      liveSignals?.signalsByFarmId[farm.id],
-                      pulses,
-                      latestFarmerUpdate(farmerUpdates, farm.id),
-                    )}
-                    surplusNote={
-                      farmSurplus(
-                        farm,
-                        latestFarmerUpdate(farmerUpdates, farm.id),
+                <>
+                  {filteredFarms.map((farm) => (
+                    <FarmCard
+                      key={farm.id}
+                      farm={farm}
+                      selected={farm.id === selectedId}
+                      inRoute={routeIds.includes(farm.id)}
+                      favorite={favoriteIds.includes(farm.id)}
+                      visited={checkIns.some((item) => item.farmId === farm.id)}
+                      visitCount={visitCounts[farm.id] ?? 0}
+                      origin={origin}
+                      photo={listPhotos.get(farm.id)}
+                      placeNote={locationFocus ? focusDistanceLabel(farm, locationFocus, lang) : undefined}
+                      trust={trustForPlace(
+                        farm.id,
                         liveSignals?.signalsByFarmId[farm.id],
-                        lang,
-                      )?.note
-                    }
-                    onOpen={() => openFarm(farm.id)}
-                    onToggleRoute={() => toggleRoute(farm.id)}
-                    onToggleFavorite={() => toggleFavorite(farm.id)}
-                  />
-                ))
+                        pulses,
+                        latestFarmerUpdate(farmerUpdates, farm.id),
+                      )}
+                      surplusNote={
+                        farmSurplus(
+                          farm,
+                          latestFarmerUpdate(farmerUpdates, farm.id),
+                          liveSignals?.signalsByFarmId[farm.id],
+                          lang,
+                        )?.note
+                      }
+                      onOpen={() => openFarm(farm.id)}
+                      onToggleRoute={() => toggleRoute(farm.id)}
+                      onToggleFavorite={() => toggleFavorite(farm.id)}
+                    />
+                  ))}
+                  {(locationFocus || query.trim()) &&
+                    consumer === 'todo' &&
+                    visibleMarkets.slice(0, locationFocus ? 6 : 4).map((market) => (
+                      <MarketCard
+                        key={market.id}
+                        market={market}
+                        inRoute={routeIds.includes(marketRouteId(market.id))}
+                        placeNote={locationFocus ? focusDistanceLabel(market, locationFocus, lang) : undefined}
+                        onOpen={() => openFarm(market.id)}
+                        onToggleRoute={() => toggleRoute(market.id)}
+                      />
+                    ))}
+                  {(locationFocus || query.trim()) &&
+                    consumer !== 'quedarse' &&
+                    visiblePescaderias.map((item) => (
+                      <PescaderiaCard
+                        key={item.id}
+                        item={item}
+                        inRoute={routeIds.includes(pescaderiaRouteId(item.id))}
+                        placeNote={locationFocus ? focusDistanceLabel(item, locationFocus, lang) : undefined}
+                        onOpen={() => openFarm(item.id)}
+                        onToggleRoute={() => toggleRoute(item.id)}
+                      />
+                    ))}
+                </>
               )}
             </div>
           </section>
@@ -1115,7 +1283,7 @@ export default function App() {
             <div className="floating-map-controls">
               {renderSearch()}
               {renderExploreFilters()}
-              {surplusStripOpen && consumer !== 'mercados-hoy' && (
+              {surplusStripOpen && consumer !== 'mercados-hoy' && consumer !== 'pescaderias' && (
                 <SurplusStrip
                   farms={surplusFarms}
                   noteFor={(farm) =>
@@ -1133,7 +1301,7 @@ export default function App() {
             </div>
             <FarmMap
               farms={
-                consumer === 'mercados-hoy'
+                consumer === 'mercados-hoy' || consumer === 'pescaderias'
                   ? mapFarms.filter((farm) => routeIds.includes(farm.id) || farm.id === selectedId)
                   : mapFarms
               }
@@ -1149,6 +1317,10 @@ export default function App() {
               livePulseIds={livePulseIds}
               farmerUpdates={farmerUpdates}
               markets={showMarketsOnMap ? visibleMarkets : selectedMarket ? [selectedMarket] : []}
+              pescaderias={
+                showPescaderiasOnMap ? visiblePescaderias : selectedPescaderia ? [selectedPescaderia] : []
+              }
+              focusPlace={mapFocus}
               onSelectFarm={openFarm}
               onToggleRoute={toggleRoute}
               onPickLocation={(lat, lng) => {
@@ -1290,6 +1462,19 @@ export default function App() {
         </main>
       )}
 
+      {selectedPescaderia && (
+        <PescaderiaDetail
+          key={selectedPescaderia.id}
+          item={selectedPescaderia}
+          inRoute={routeIds.includes(pescaderiaRouteId(selectedPescaderia.id))}
+          origin={origin}
+          pulses={pulses}
+          onClose={closeFarm}
+          onToggleRoute={() => toggleRoute(selectedPescaderia.id)}
+          onPulse={(tags) => handlePulse(selectedPescaderia.id, 'pescaderia', tags)}
+        />
+      )}
+
       {selectedMarket && (
         <MarketDetail
           key={selectedMarket.id}
@@ -1394,11 +1579,11 @@ export default function App() {
           <button
             key={item}
             type="button"
-            className={mode === item ? 'is-on' : ''}
+            className={`${mode === item ? 'is-on' : ''}${item === 'explorar' ? ' is-explore' : ''}`}
             aria-pressed={mode === item}
             onClick={() => switchMode(item)}
           >
-            <Icon icon={MODE_ICONS[item]} size={18} />
+            <Icon icon={MODE_ICONS[item]} size={item === 'explorar' ? 20 : 18} strokeWidth={item === 'explorar' ? 2.4 : 1.8} />
             {item === 'comunidad' ? t.modeCommunityShort : modeLabel[item]}
           </button>
         ))}

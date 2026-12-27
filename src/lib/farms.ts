@@ -50,6 +50,11 @@ interface RawFarm {
   source?: string
   custom?: boolean
   activities?: ActivityId[]
+  overnightStay?: boolean
+  lodgingType?: string
+  lodgingDescription?: string
+  lodgingDescriptionEn?: string
+  bookingUrl?: string
 }
 
 export function normalizeFarm(raw: RawFarm): Farm {
@@ -79,6 +84,11 @@ export function normalizeFarm(raw: RawFarm): Farm {
     source: cleanText(raw.source),
     custom: raw.custom,
     activities: [] as ActivityId[],
+    overnightStay: Boolean(raw.overnightStay),
+    lodgingType: cleanText(raw.lodgingType),
+    lodgingDescription: cleanText(raw.lodgingDescription),
+    lodgingDescriptionEn: cleanText(raw.lodgingDescriptionEn),
+    bookingUrl: cleanText(raw.bookingUrl),
   }
   const saved = (raw.activities ?? []).filter(isActivityId)
   farm.activities = saved.length > 0 ? saved : deriveActivities(farm)
@@ -150,7 +160,8 @@ export function farmMatchesConsumer(farm: Farm, chip: ConsumerChip | null): bool
   if (chip === 'flores') return farm.activities.includes('flowers-gardens')
   if (chip === 'tours') return farm.activities.includes('walking-tour')
   if (chip === 'compra-semana') return farmSellsWeeklyStaples(farm)
-  if (chip === 'mercados-hoy' || chip === 'excedente') return true
+  if (chip === 'mercados-hoy' || chip === 'pescaderias' || chip === 'excedente') return true
+  if (chip === 'quedarse') return Boolean(farm.overnightStay)
   return farm.activities.includes('farm-stand') || farm.category === 'comprar' || farm.category === 'ambos'
 }
 

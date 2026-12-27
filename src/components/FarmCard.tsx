@@ -20,6 +20,7 @@ interface FarmCardProps {
   photo?: FarmPhotoInfo
   trust?: TrustView
   surplusNote?: string
+  placeNote?: string
   onOpen: () => void
   onToggleRoute: () => void
   onToggleFavorite: () => void
@@ -36,6 +37,7 @@ export function FarmCard({
   photo,
   trust,
   surplusNote,
+  placeNote,
   onOpen,
   onToggleRoute,
   onToggleFavorite,
@@ -78,10 +80,16 @@ export function FarmCard({
         <h3>{farm.name}</h3>
         <p className="farm-place">
           {farm.municipality}
-          {distance ? ` · ${distance}` : ` · ${t.fromSanJuan(drive)}`}
+          {placeNote ? ` · ${placeNote}` : distance ? ` · ${distance}` : ` · ${t.fromSanJuan(drive)}`}
         </p>
         <p className="farm-card-blurb">{farm.description}</p>
         <div className="tag-row">
+          {farm.overnightStay && (
+            <span className="stay-badge">
+              {t.overnightBadge}
+              {farm.lodgingType ? ` · ${farm.lodgingType}` : ''}
+            </span>
+          )}
           {trust && <TrustBadge view={trust} />}
           {surplusNote && <span className="surplus-badge">{t.surplusBadge}</span>}
           {farmSellsWeeklyStaples(farm) && (
@@ -99,6 +107,16 @@ export function FarmCard({
           ))}
         </div>
       </button>
+      {farm.overnightStay && (
+        <div className="stay-card-block">
+          <p>{lang === 'en' ? farm.lodgingDescriptionEn || farm.lodgingDescription : farm.lodgingDescription}</p>
+          {farm.bookingUrl && (
+            <a className="btn btn-stay" href={farm.bookingUrl} target="_blank" rel="noreferrer">
+              {t.viewStayBook}
+            </a>
+          )}
+        </div>
+      )}
       <button
         type="button"
         className={`route-toggle${inRoute ? ' is-on' : ''}`}

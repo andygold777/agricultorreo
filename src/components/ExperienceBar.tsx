@@ -61,6 +61,24 @@ export function ExperienceBar({
         </button>
         <button
           type="button"
+          className={`experience-chip is-fish staple-launch${consumer === 'pescaderias' ? ' is-on' : ''}`}
+          aria-pressed={consumer === 'pescaderias'}
+          onClick={() => onConsumer(consumer === 'pescaderias' ? 'todo' : 'pescaderias')}
+        >
+          <Icon icon={CONSUMER_ICONS.pescaderias} size={14} />
+          {consumerLabel('pescaderias')}
+        </button>
+        <button
+          type="button"
+          className={`experience-chip is-stay staple-launch${consumer === 'quedarse' ? ' is-on' : ''}`}
+          aria-pressed={consumer === 'quedarse'}
+          onClick={() => onConsumer(consumer === 'quedarse' ? 'todo' : 'quedarse')}
+        >
+          <Icon icon={CONSUMER_ICONS.quedarse} size={14} />
+          {consumerLabel('quedarse')}
+        </button>
+        <button
+          type="button"
           className={`experience-chip is-surplus staple-launch${consumer === 'excedente' ? ' is-on' : ''}`}
           aria-pressed={consumer === 'excedente'}
           onClick={() => onConsumer(consumer === 'excedente' ? 'todo' : 'excedente')}
