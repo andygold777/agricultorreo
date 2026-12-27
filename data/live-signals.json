@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T18:00:00.000Z",
+  "updatedAt": "2026-12-27T02:30:00.000Z",
   "signalsByFarmId": {
     "frutos-del-guacabo": {
       "status": "verified",
@@ -1445,6 +1445,50 @@
       ],
       "weeklyHarvest": [
         "Café de Yauco"
+      ],
+      "surplusAlert": null
+    },
+    "finca-gonzalez-guanica": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-27T02:30:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Cebollas",
+        "Vegetales",
+        "Hortalizas",
+        "Compra directa"
+      ],
+      "surplusAlert": null
+    },
+    "finca-andres-rodriguez-morejon": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-27T02:30:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Pimiento Morrón",
+        "Bell Peppers",
+        "Vegetales",
+        "Hortalizas",
+        "Tomates"
+      ],
+      "surplusAlert": null
+    },
+    "fa-horti-products-utuado": {
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-27T02:30:00.000Z",
+      "sources": [
+        "Web"
+      ],
+      "weeklyHarvest": [
+        "Pimientos",
+        "Ajíes",
+        "Tomates de colores",
+        "Vegetales",
+        "Hortalizas"
       ],
       "surplusAlert": null
     }
